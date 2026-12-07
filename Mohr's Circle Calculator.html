@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mohr&#39;s Circle Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study tool, calm and exact, like a page of the textbook
+   IDEA the book's own Mohr's circle figure, live: same colours, same sign rule
+   PICTURE the circle drawn large with X, Y, the rotated plane and the 2θ arcs
+   COLOUR white ground, BUET navy strip and marks, purple for the rotated plane, teal for principal values
+   TYPE STIX Two Text (the book's face) for title and symbols + Inter for controls
+   LAYOUT laptop: inputs left, circle right, results under; phone: title, circle, inputs, results */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1420);--ink:light-dark(#121820,#e8edf3);--mut:light-dark(#5a6470,#9aa6b4);--navy:light-dark(#003366,#8fb8e8);--pur:light-dark(#541580,#c9a0ea);--teal:light-dark(#007070,#5cc8c8);--line:light-dark(#d5dbe3,#2a3646);--panel:light-dark(#f3f6fa,#121d2b);--strip:#003366}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.top{background:var(--strip);color:#fff;padding:18px max(5vw,16px) 16px}
+.top h1{font:600 clamp(30px,4vw,44px)/1.05 "STIX Two Text",Georgia,serif;letter-spacing:-.02em;margin:0}
+.top p{margin:6px 0 0;color:#c9d7ea;font-size:15px}
+.wrap{max-width:1240px;margin:0 auto;padding:20px max(5vw,16px) 40px}
+.main{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);grid-template-areas:"ctl fig" "res res";gap:20px 28px}
+.ctl{grid-area:ctl}.figbox{grid-area:fig;display:flex}.figbox>.fig{flex:1}.res{grid-area:res}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.fig{position:relative;min-height:440px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:14px "STIX Two Text",Georgia,serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+label{display:block;font-weight:500;font-size:15px;margin:12px 0 4px}
+label:first-of-type{margin-top:0}
+.row{display:flex;gap:8px;align-items:center}
+input[type=number]{width:100%;font:16px Inter,sans-serif;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px}
+input[type=range]{width:100%;accent-color:var(--pur);min-height:44px}
+.unit{color:var(--mut);white-space:nowrap;font-size:14px}
+input:focus-visible,button:focus-visible{outline:3px solid var(--pur);outline-offset:2px}
+.pre{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+button{font:500 14px Inter,sans-serif;min-height:44px;padding:8px 12px;border-radius:8px;border:1px solid var(--navy);background:var(--bg);color:var(--navy);cursor:pointer}
+button:hover{background:var(--panel)}
+.note{font-size:14px;color:var(--mut);margin:12px 0 0}
+footer{background:var(--strip);color:#dbe5f2;padding:18px max(5vw,16px);font-size:15px}
+footer p{max-width:1240px;margin:0 auto 4px}
+footer em{color:#fff}
+.res{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px 28px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n{text-align:right;white-space:nowrap;font-weight:600}
+th{font-weight:600;font-size:14px;color:var(--mut)}
+.sym{font-family:"STIX Two Text",Georgia,serif;font-size:17px}
+h2{font:600 22px/1.2 "STIX Two Text",Georgia,serif;margin:0 0 10px}
+.check{border-left:4px solid var(--teal);padding:10px 14px;background:var(--panel);border-radius:0 8px 8px 0;font-size:15px}
+.check.off{border-color:var(--line);color:var(--mut)}
+.small{min-height:200px}
+@media(max-width:760px){.main{grid-template-columns:minmax(0,1fr);grid-template-areas:"fig" "ctl" "res"}.res{grid-template-columns:minmax(0,1fr)}.fig{min-height:360px}.fig.small{min-height:220px}}
+@media(max-width:600px){table{font-size:14px}th,td{padding:6px 4px}th:nth-child(3),td:nth-child(3){display:none}}
+</style>
+</head>
+<body>
+<header class="top">
+<h1>Mohr's Circle Calculator</h1>
+<p>Companion to <em>Mechanical Behaviour of Materials</em>, Chapter 2, Section 2.7. Plane stress; clockwise shear plotted upwards, as in the book.</p>
+</header>
+<div class="wrap">
+<div class="main">
+<section class="ctl panel" aria-label="Stresses">
+<label for="sx">σ<sub>x</sub></label>
+<div class="row"><input id="sx" type="number" step="any" value="95"><span class="unit">MPa</span></div>
+<label for="sy">σ<sub>y</sub></label>
+<div class="row"><input id="sy" type="number" step="any" value="25"><span class="unit">MPa</span></div>
+<label for="txy">τ<sub>xy</sub> (on the +x face, in +y)</label>
+<div class="row"><input id="txy" type="number" step="any" value="20"><span class="unit">MPa</span></div>
+<label for="th">Turn the plane by θ = <span id="thv">0</span>° (counter-clockwise +)</label>
+<input id="th" type="range" min="-90" max="90" step="0.5" value="0">
+<div class="pre">
+<button id="pWE" type="button">Book example (Dowling)</button>
+<button id="pU" type="button">Uniaxial tension</button>
+<button id="pS" type="button">Pure shear</button>
+<button id="pB" type="button">Thin pipe, p r/t</button>
+</div>
+<p class="note">The pipe preset is a hoop stress of 120 MPa and an axial stress of 60 MPa (illustrative).</p>
+</section>
+<div class="figbox"><div class="fig" id="fig"><svg id="svg" role="img" aria-label="Mohr's circle for the stresses entered"></svg></div></div>
+<section class="res">
+<div>
+<h2>Results</h2>
+<table><thead><tr><th>Quantity</th><th>Value</th><th>From</th></tr></thead><tbody id="tb"></tbody></table>
+</div>
+<div>
+<h2>Check against the book</h2>
+<div id="chk" class="check off"></div>
+<h2 style="margin-top:18px">The plane at θ</h2>
+<div class="fig small"><svg id="el" role="img" aria-label="The element turned through theta"></svg></div>
+</div>
+</section>
+</div>
+</div>
+<footer>
+<p>Based on H. M. Mamun Al Rashed, <em>Mechanical Behaviour of Materials</em>, 3rd edition, the textbook for MME 313, Department of Materials and Metallurgical Engineering, BUET, Dhaka (2026), Chapter 2, Section 2.7.</p>
+<p>Calculator built by Claude (Anthropic) for the author.</p>
+</footer>
+<script>
+{
+const $=id=>document.getElementById(id);
+const ins=["sx","sy","txy","th"].map($);
+const f1=x=>(Math.abs(x)<0.05?0:x).toFixed(1);
+const sense=a=>Math.abs(a)<0.05?"(on x)":a>0?"counter-clockwise":"clockwise";
+const deg=Math.PI/180;
+let S={};
+function solve(){
+  const sx=+$("sx").value||0,sy=+$("sy").value||0,t=+$("txy").value||0,th=+$("th").value||0;
+  const C=(sx+sy)/2,a=(sx-sy)/2,R=Math.hypot(a,t);
+  const s1=C+R,s2=C-R;
+  const tp=R>1e-9?Math.atan2(2*t,sx-sy)/deg/2:0;
+  const ts=tp-45;
+  const c2=Math.cos(2*th*deg),n2=Math.sin(2*th*deg);
+  const sxp=C+a*c2+t*n2,txp=-a*n2+t*c2;
+  const p=[s1,s2,0];
+  const tmax=(Math.max(...p)-Math.min(...p))/2;
+  const vm=Math.sqrt(s1*s1-s1*s2+s2*s2);
+  S={sx,sy,t,th,C,a,R,s1,s2,tp,ts,sxp,txp,tmax,vm};
+}
+function table(){
+  const r=[
+    ["Centre C = (σ<sub>x</sub>+σ<sub>y</sub>)/2",f1(S.C)+" MPa","Section 2.7"],
+    ["Radius R = τ<sub>3</sub>, max in-plane shear",f1(S.R)+" MPa","Section 2.7"],
+    ["σ<sub>1</sub> = C + R",f1(S.s1)+" MPa","Principal stresses"],
+    ["σ<sub>2</sub> = C − R",f1(S.s2)+" MPa","same"],
+    ["θ<sub>p</sub>, x to the plane of σ<sub>1</sub>",S.R>1e-9?Math.abs(S.tp).toFixed(1)+"° "+sense(S.tp):"any plane","tan 2θ<sub>p</sub> = 2τ<sub>xy</sub>/(σ<sub>x</sub>−σ<sub>y</sub>)"],
+    ["θ<sub>s</sub>, plane carrying τ<sub>x′y′</sub> = +τ<sub>3</sub>",S.R>1e-9?Math.abs(S.ts).toFixed(1)+"° "+sense(S.ts):"—","45° from θ<sub>p</sub>"],
+    ["σ<sub>x′</sub> at θ = "+S.th+"°",f1(S.sxp)+" MPa","Transformation equations"],
+    ["τ<sub>x′y′</sub> at θ = "+S.th+"°",f1(S.txp)+" MPa","same"],
+    ["τ<sub>max</sub>, absolute (σ<sub>3</sub> = 0)",f1(S.tmax)+" MPa","Section 2.8, three circles"],
+    ["von Mises σ̄ (plane stress)",f1(S.vm)+" MPa","Section 2.10"]
+  ];
+  $("tb").innerHTML=r.map(x=>`<tr><td class="sym">${x[0]}</td><td class="n">${x[1]}</td><td>${x[2]}</td></tr>`).join("");
+  const ex=S.sx===95&&S.sy===25&&S.t===20;
+  const ck=$("chk");
+  if(ex){
+    const ok=f1(S.s1)==="100.3"&&f1(S.s2)==="19.7"&&f1(S.R)==="40.3"&&Math.abs(S.tp).toFixed(1)==="14.9"&&Math.abs(S.ts).toFixed(1)==="30.1";
+    ck.className="check";
+    ck.innerHTML=(ok?"✓ Matches":"✗ Does not match")+" the worked example “Mohr's Circle for a Free-Surface Stress State” (Chapter 2): σ<sub>1</sub> = 100.3 MPa, σ<sub>2</sub> = 19.7 MPa, τ<sub>3</sub> = 40.3 MPa, θ<sub>p</sub> = 14.9° counter-clockwise, θ<sub>s</sub> = 30.1° clockwise.";
+  }else{ck.className="check off";ck.textContent="Press “Book example” to load the worked example and compare with the book's answers. Then change one number and watch the circle move.";}
+  $("thv").textContent=S.th;
+}
+function arc(px,py,C,r,a0,a1,k){
+  const P=f=>[px(C+r*Math.cos(f)),py(r*Math.sin(f))];
+  const [x0,y0]=P(a0),[x1,y1]=P(a1);
+  const large=Math.abs(a1-a0)>Math.PI?1:0,sw=a1>a0?0:1;
+  return `M${x0},${y0} A${r*k},${r*k} 0 ${large} ${sw} ${x1},${y1}`;
+}
+const svg=$("svg");
+function draw(){
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
+  const R=Math.max(S.R,1e-6),C=S.C;
+  const lo=Math.min(0,S.s2,S.sx,S.sy),hi=Math.max(0,S.s1,S.sx,S.sy);
+  const span=Math.max(hi-lo,1),tspan=Math.max(2*R,1);
+  const m={l:40,r:W<520?40:70,t:36,b:40};
+  const k=Math.min((W-m.l-m.r)/span,(H-m.t-m.b)/tspan);
+  const ox=m.l+((W-m.l-m.r)-k*span)/2-k*lo,oy=H/2;
+  const px=s=>ox+k*s,py=t=>oy-k*t;
+  const al=Math.atan2(-S.t,S.a),be=al+2*S.th*deg;
+  const X=[S.sx,-S.t],Y=[S.sy,S.t],Xp=[S.sxp,-S.txp];
+  const pt=(p,c,lab,anc)=>`<circle cx="${px(p[0])}" cy="${py(p[1])}" r="5" fill="${c}"/><text x="${px(p[0])+(anc==="end"?-9:9)}" y="${py(p[1])+(p[1]>=0?-8:18)}" text-anchor="${anc}">${lab}</text>`;
+  const ra=Math.min(R*0.38,(W/6)/k);
+  let g=`<line x1="${px(lo)-20}" y1="${oy}" x2="${W-8}" y2="${oy}" stroke="var(--mut)"/>
+<text x="${W-10}" y="${oy+22}" text-anchor="end">σ (MPa)</text>
+<line x1="${px(0)}" y1="${H-8}" x2="${px(0)}" y2="8" stroke="var(--mut)"/>
+<text x="${px(0)+8}" y="20">τ, clockwise +</text>
+<circle cx="${px(C)}" cy="${oy}" r="${R*k}" fill="color-mix(in srgb,var(--navy) 7%,transparent)" stroke="var(--navy)" stroke-width="2.2"/>
+<line x1="${px(X[0])}" y1="${py(X[1])}" x2="${px(Y[0])}" y2="${py(Y[1])}" stroke="var(--navy)" stroke-dasharray="5 4"/>
+<line x1="${px(C)}" y1="${oy}" x2="${px(Xp[0])}" y2="${py(Xp[1])}" stroke="var(--pur)" stroke-width="2"/>`;
+  if(S.R>1e-9){
+    g+=`<path d="${arc(px,py,C,ra,al,0,k)}" fill="none" stroke="var(--teal)" stroke-width="2"/>`;
+    if(Math.abs(S.th)>0.01)g+=`<path d="${arc(px,py,C,ra*1.45,al,be,k)}" fill="none" stroke="var(--pur)" stroke-width="2" stroke-dasharray="6 3"/>`;
+  }
+  g+=`<circle cx="${px(C)}" cy="${oy}" r="3.5" fill="var(--ink)"/><text x="${px(C)}" y="${oy+20}" text-anchor="middle">C</text>`;
+  g+=`<circle cx="${px(S.s1)}" cy="${oy}" r="5" fill="var(--teal)"/><text x="${px(S.s1)-8}" y="${oy-10}" text-anchor="end">σ₁ = ${f1(S.s1)}</text>`;
+  g+=`<circle cx="${px(S.s2)}" cy="${oy}" r="5" fill="var(--teal)"/><text x="${px(S.s2)-8}" y="${oy+20}" text-anchor="end">σ₂ = ${f1(S.s2)}</text>`;
+  g+=pt(X,"var(--navy)","X","start")+pt(Y,"var(--navy)","Y","end");
+  if(Math.abs(S.th)>0.01)g+=pt(Xp,"var(--pur)","X′ (θ = "+S.th+"°)",Xp[0]>=C?"start":"end");
+  svg.innerHTML=g;
+  drawEl();
+}
+const el=$("el");
+function drawEl(){
+  const W=el.clientWidth,H=el.clientHeight;if(!W||!H)return;
+  const cx=W/2,cy=H/2,s=Math.min(W,H)*0.26;
+  el.innerHTML=`<line x1="${cx-s*1.7}" y1="${cy}" x2="${cx+s*1.7}" y2="${cy}" stroke="var(--mut)" stroke-dasharray="3 3"/><text x="${cx+s*1.7}" y="${cy+18}" text-anchor="end">x</text>
+<g transform="rotate(${-S.th} ${cx} ${cy})"><rect x="${cx-s/2}" y="${cy-s/2}" width="${s}" height="${s}" fill="color-mix(in srgb,var(--pur) 14%,transparent)" stroke="var(--pur)" stroke-width="2"/>
+<line x1="${cx+s/2}" y1="${cy}" x2="${cx+s*1.35}" y2="${cy}" stroke="var(--pur)" stroke-width="2.5"/><path d="M${cx+s*1.35},${cy} l-9,-5 v10 z" fill="var(--pur)"/>
+<text x="${cx+s*1.45}" y="${cy+5}">x′</text></g>
+<text x="12" y="${H-12}">σ<tspan baseline-shift="sub" font-size="11">x′</tspan> = ${f1(S.sxp)} MPa, τ<tspan baseline-shift="sub" font-size="11">x′y′</tspan> = ${f1(S.txp)} MPa</text>`;
+}
+function upd(){solve();table();draw();}
+const set=(a,b,c)=>{$("sx").value=a;$("sy").value=b;$("txy").value=c;$("th").value=0;upd();};
+$("pWE").addEventListener("click",()=>set(95,25,20));
+$("pU").addEventListener("click",()=>set(100,0,0));
+$("pS").addEventListener("click",()=>set(0,0,50));
+$("pB").addEventListener("click",()=>set(60,120,0));
+ins.forEach(i=>i.addEventListener("input",upd));
+const ro=new ResizeObserver(()=>draw());ro.observe(svg);ro.observe(el);
+upd();
+}
+</script>
+</body>
+</html>
