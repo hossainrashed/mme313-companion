@@ -2,15 +2,22 @@
 
 This is the online companion to the textbook *Mechanical Behaviour of Materials* (3rd edition) by H. M. Mamun Al Rashed. The book is written for MME 313 in the Department of Materials and Metallurgical Engineering, Bangladesh University of Engineering and Technology (BUET), Dhaka.
 
-The printed book links here, with a QR code, on the first page of Appendix B and on the page of Appendix C.
+The printed book links here, with a QR code, on the copyright page, on the first page of Appendix B, on the page of Appendix C and on the back cover.
 
 ## What is here
 
-| Folder | Contents |
+| Folder or file | Contents |
 |---|---|
 | [`appendix-B/`](appendix-B/) | **Appendix B, "Derivations Beyond the Course", in full.** The printed book gives a short entry for each derivation: what is derived and the result. The full step-by-step derivations are here. The section, equation and table numbers are the same as in the book, so a pointer in a chapter ("Appendix B.3") finds its place in both. |
 | [`appendix-C/`](appendix-C/) | **Appendix C, the Formula Sheet, in full.** The 212 relations of the tables "Key Equations at a Glance" that close the eight chapters, chapter by chapter, each with the conditions under which it holds and the section that derives it. The printed book carries a one-page entry; every table is also printed in its chapter's Chapter Summary. A separate file, to print or keep open while solving problems. Page references are to the printed book. |
 | [`colour-figures/`](colour-figures/) | **The figures of Chapters 1 to 8 in colour**, one PDF per chapter, with the numbers and captions they have in the printed book. Every curve in the book has its own line pattern as well as its colour, so a black-and-white print can still be read. The colour versions are here for students who want to see each figure as it was drawn. References in the captions point to the printed book. |
+| [`Mohr's Circle Calculator.html`](Mohr%27s%20Circle%20Calculator.html) | **A calculator for Mohr's circle** in plane stress (Chapter 2, Section 2.7). Type the three stresses and turn the plane: the page draws the circle and gives the principal stresses, the largest shear stress in the plane and in three dimensions, the stresses on the turned plane and the von Mises stress, with the sign rule of the book. GitHub shows the code of such a file, not the page itself: open the link, press **Download raw file** (the arrow at the top right) and open the downloaded file in your browser. |
+
+To take everything at once, press **Code** at the top of this page and then **Download ZIP**.
+
+### The tabs at the edge of the pages
+
+Every page of the PDFs has ten tabs: 1 to 8 for the colour figures of the chapters, B and C for the appendices. The purple tab is the file you are reading; a click on another tab opens that file here on GitHub.
 
 ### Which figures are in the colour PDFs
 
@@ -19,10 +26,10 @@ The colour PDFs contain:
 - the drawings made for the book;
 - the drawings made "after" a textbook figure, which take only the idea from it (the caption names the textbook).
 
-These appear in the printed book only, and each PDF lists their numbers at the end:
+These appear in the printed book only, and each PDF names them on its first page:
 
 - drawings that reproduce a textbook figure ("adapted from" in the caption);
-- photographs, micrographs and other image files. They are black and white, so a colour copy would add nothing.
+- photographs, micrographs and other image files. Nearly all are black and white, so a colour copy would add nothing.
 
 | Chapter | Title | Figures here |
 |---|---|---|
@@ -30,14 +37,14 @@ These appear in the printed book only, and each PDF lists their numbers at the e
 | 2 | Stress Analysis and Failure Criteria | 40 |
 | 3 | Dislocation Theory and its Consequences | 36 |
 | 4 | Strengthening Mechanisms | 21 |
-| 5 | Notches and Their Effects on Material Behaviour | 7 |
+| 5 | Notches and Their Effects on Material Behaviour | 10 |
 | 6 | Fracture Mechanics | 36 |
-| 7 | Fatigue of Materials | 14 |
+| 7 | Fatigue of Materials | 17 |
 | 8 | Creep of Materials | 10 |
 
 ## Version
 
-Built on 3 December 2026 from the source of the 3rd edition, after the figure review and the additions on Mohr's circle (the first version was built on 18 November 2026). Figure, section and page numbers follow the book as it stood on that date. A new version will be built for each printing of the book.
+Built on 23 December 2026 from the final text of the 3rd edition (1096 pages). It replaces the version of 3 December 2026; the first version was built on 18 November 2026. Figure, section and page numbers are those of that text, and each PDF gives this date on its first page. A new version will be built for each printing of the book.
 
 ## Copyright
 
