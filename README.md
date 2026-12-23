@@ -44,7 +44,7 @@ These appear in the printed book only, and each PDF names them on its first page
 
 ## Version
 
-Built on 23 December 2026 from the final text of the 3rd edition (1096 pages). It replaces the version of 3 December 2026; the first version was built on 18 November 2026. Figure, section and page numbers are those of that text, and each PDF gives this date on its first page. A new version will be built for each printing of the book.
+Built on 23 December 2026 from the final text of the 3rd edition (1092 pages), after its last reading for language. It replaces the version published earlier on the same day, whose page numbers belong to a text of 1096 pages; the first version was built on 18 November 2026. Figure, section and page numbers are those of that text, and each PDF gives this date on its first page. A new version will be built for each printing of the book.
 
 ## Copyright
 
