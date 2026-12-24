@@ -1,208 +1,812 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-GB">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mohr&#39;s Circle Calculator</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<title>Mohr’s circle calculator</title>
+<meta name="description" content="Mohr’s circle for stress and strain in two and three dimensions, with the Mohr’s circle problems of the textbook Mechanical Behaviour of Materials, 3rd edition.">
 <style>
-/* VOICE everyday study tool, calm and exact, like a page of the textbook
-   IDEA the book's own Mohr's circle figure, live: same colours, same sign rule
-   PICTURE the circle drawn large with X, Y, the rotated plane and the 2θ arcs
-   COLOUR white ground, BUET navy strip and marks, purple for the rotated plane, teal for principal values
-   TYPE STIX Two Text (the book's face) for title and symbols + Inter for controls
-   LAYOUT laptop: inputs left, circle right, results under; phone: title, circle, inputs, results */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1420);--ink:light-dark(#121820,#e8edf3);--mut:light-dark(#5a6470,#9aa6b4);--navy:light-dark(#003366,#8fb8e8);--pur:light-dark(#541580,#c9a0ea);--teal:light-dark(#007070,#5cc8c8);--line:light-dark(#d5dbe3,#2a3646);--panel:light-dark(#f3f6fa,#121d2b);--strip:#003366}
-:root[data-theme=light]{color-scheme:light}
-:root[data-theme=dark]{color-scheme:dark}
+/* A page of the book that answers: the book's sign rule (clockwise shear plotted upwards), its symbols, its
+   colours and its typefaces. Choose, enter, look at the circle, read, follow the working, in that order on
+   every screen. One file; the fonts lie beside it, and it works without them and without a network. */
+@font-face{font-family:"Libertinus Sans";font-weight:700;font-display:swap;src:url(assets/fonts/libertinus-sans-bold.woff2) format("woff2")}
+@font-face{font-family:"STIX Two Text";font-display:swap;src:url(assets/fonts/stix-two-text-regular.woff2) format("woff2")}
+@font-face{font-family:"STIX Two Text";font-style:italic;font-display:swap;src:url(assets/fonts/stix-two-text-italic.woff2) format("woff2")}
+@font-face{font-family:"STIX Two Signs";font-display:swap;src:url(assets/fonts/stix-two-math-signs.woff2) format("woff2");unicode-range:U+221A,U+221E,U+2264-2265,U+2713}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e131b);--ink:light-dark(#000,#eceff3);--quiet:light-dark(#555,#a7afba);
+ --line:light-dark(#c9bfd3,#38414f);--soft:light-dark(#f6f3f9,#171e29);--purple:light-dark(#541580,#c8a2ea);--teal:light-dark(#007070,#5cc4c4);
+ --blue:light-dark(#003366,#8ab6ea);--red:light-dark(#b20000,#ff8d84);--orange:light-dark(#c06500,#f0a35a);--bar:#003366;
+ --head:"Libertinus Sans","Gill Sans","Trebuchet MS",sans-serif;--text:"STIX Two Text","STIX Two Signs",Georgia,"Times New Roman",serif;--pad:clamp(14px,2.6vw,40px)}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-.top{background:var(--strip);color:#fff;padding:18px max(5vw,16px) 16px}
-.top h1{font:600 clamp(30px,4vw,44px)/1.05 "STIX Two Text",Georgia,serif;letter-spacing:-.02em;margin:0}
-.top p{margin:6px 0 0;color:#c9d7ea;font-size:15px}
-.wrap{max-width:1240px;margin:0 auto;padding:20px max(5vw,16px) 40px}
-.main{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);grid-template-areas:"ctl fig" "res res";gap:20px 28px}
-.ctl{grid-area:ctl}.figbox{grid-area:fig;display:flex}.figbox>.fig{flex:1}.res{grid-area:res}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
-.fig{position:relative;min-height:440px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
-.fig>svg{position:absolute;inset:0;width:100%;height:100%}
-svg text{font:14px "STIX Two Text",Georgia,serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
-label{display:block;font-weight:500;font-size:15px;margin:12px 0 4px}
-label:first-of-type{margin-top:0}
-.row{display:flex;gap:8px;align-items:center}
-input[type=number]{width:100%;font:16px Inter,sans-serif;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px}
-input[type=range]{width:100%;accent-color:var(--pur);min-height:44px}
-.unit{color:var(--mut);white-space:nowrap;font-size:14px}
-input:focus-visible,button:focus-visible{outline:3px solid var(--pur);outline-offset:2px}
-.pre{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-button{font:500 14px Inter,sans-serif;min-height:44px;padding:8px 12px;border-radius:8px;border:1px solid var(--navy);background:var(--bg);color:var(--navy);cursor:pointer}
-button:hover{background:var(--panel)}
-.note{font-size:14px;color:var(--mut);margin:12px 0 0}
-footer{background:var(--strip);color:#dbe5f2;padding:18px max(5vw,16px);font-size:15px}
-footer p{max-width:1240px;margin:0 auto 4px}
-footer em{color:#fff}
-.res{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px 28px}
-table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
-th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
-td.n{text-align:right;white-space:nowrap;font-weight:600}
-th{font-weight:600;font-size:14px;color:var(--mut)}
-.sym{font-family:"STIX Two Text",Georgia,serif;font-size:17px}
-h2{font:600 22px/1.2 "STIX Two Text",Georgia,serif;margin:0 0 10px}
-.check{border-left:4px solid var(--teal);padding:10px 14px;background:var(--panel);border-radius:0 8px 8px 0;font-size:15px}
-.check.off{border-color:var(--line);color:var(--mut)}
-.small{min-height:200px}
-@media(max-width:760px){.main{grid-template-columns:minmax(0,1fr);grid-template-areas:"fig" "ctl" "res"}.res{grid-template-columns:minmax(0,1fr)}.fig{min-height:360px}.fig.small{min-height:220px}}
-@media(max-width:600px){table{font-size:14px}th,td{padding:6px 4px}th:nth-child(3),td:nth-child(3){display:none}}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.45 var(--text);overflow-x:clip}
+sub{font-size:.72em;line-height:0}
+header{background:var(--bar);color:#fff}
+.in{max-width:1640px;margin:0 auto;padding:14px var(--pad) 16px;display:flex;flex-wrap:wrap;gap:4px 28px;align-items:baseline;justify-content:space-between}
+h1{font:700 clamp(27px,3.2vw,38px)/1.1 var(--head);margin:0}
+header a{color:#fff}
+header p{margin:0;color:#dbe5f2;flex:1 1 100%;order:3}
+h2{font:700 21px/1.2 var(--head);color:var(--teal);margin:0}
+:focus-visible{outline:3px solid var(--purple);outline-offset:2px}
+header :focus-visible{outline-color:#fff}
+main{max-width:1640px;margin:0 auto;padding:18px var(--pad) 34px;display:flex;flex-direction:column;gap:26px}
+.l,.m,.r{display:contents}
+.pick{order:0}#known{order:1}#see{order:2}#body{order:3}#bookbox{order:4}#read{order:5}#ask{order:6}#work{order:7}
+select,input[type=number]{width:100%;min-height:44px;padding:7px 10px;border:1px solid var(--line);border-radius:3px;background:var(--bg);color:var(--ink);font:400 17px/1.3 var(--text)}
+input[type=range]{width:100%;min-height:40px;accent-color:var(--purple);margin:0}
+button{min-height:42px;padding:7px 13px;border:1px solid var(--purple);border-radius:3px;background:var(--bg);color:var(--purple);font:700 16px/1.2 var(--head);cursor:pointer}
+button:hover{background:var(--soft)}
+button[aria-pressed=true]{background:var(--purple);color:var(--bg)}
+.pick{display:grid;gap:10px 24px;align-items:end;border-bottom:1px solid var(--line);padding-bottom:18px}
+.top{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:space-between;margin-bottom:10px;min-height:42px}
+.tog{display:inline-flex}
+.tog button{border-radius:0;margin-left:-1px}
+.tog button:first-child{border-radius:3px 0 0 3px;margin-left:0}
+.tog button:last-child{border-radius:0 3px 3px 0}
+.togs{display:flex;flex-wrap:wrap;gap:8px}
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px 14px;margin:12px 0 0}
+#fields{margin:0}
+.fields label{display:block}
+.fields .wide{grid-column:1/-1}
+.trio{grid-template-columns:repeat(3,minmax(0,1fr))}
+.u{color:var(--quiet);font-size:15px;white-space:nowrap}
+.hint{margin:12px 0 0;color:var(--quiet);font-size:16px}
+.err{margin:12px 0 0;padding:10px 12px;border:1px solid var(--red);color:var(--red)}
+.draw{border:1px solid var(--line);background:var(--bg)}
+.draw svg{display:block;width:100%;height:100%;touch-action:pan-y}
+#circle{height:clamp(330px,min(48vw,57vh),600px)}
+#solid{height:clamp(290px,min(31vw,50vh),440px)}
+svg text{font:400 16px var(--text);fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+svg .tick{font-size:13px;fill:var(--quiet)}
+.under{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-top:10px}
+.turn{display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:4px 14px;align-items:center;margin-top:10px}
+.turn label{grid-column:1/-1}
+.key{margin:10px 0 0;color:var(--quiet);font-size:16px}
+.key i{font-style:normal;white-space:nowrap}
+.sw{display:inline-block;width:24px;height:0;border-top:3px solid;vertical-align:4px;margin-right:5px}
+details{border-top:1px solid var(--line);padding:5px 0}
+#ask details:first-of-type{margin-top:10px}
+#ask details:last-of-type{border-bottom:1px solid var(--line)}
+details[open]{padding-bottom:14px}
+summary{font:700 17px/1.3 var(--head);color:var(--purple);cursor:pointer;padding:8px 0}
+.say{margin:10px 0 0}
+table{border-collapse:collapse;width:100%;font-variant-numeric:lining-nums tabular-nums}
+td,th{text-align:left;padding:6px 8px 6px 0;border-bottom:1px solid var(--line);vertical-align:baseline;font-weight:400}
+td.n{text-align:right;white-space:nowrap}
+#tb td:first-child{padding-left:8px}
+tr.g th{font:700 16px/1.2 var(--head);color:var(--teal);padding:16px 0 6px 8px;border-bottom-width:2px}
+tr.g:first-child th{padding-top:4px}
+tr.b td{background:var(--soft)}
+.ok{color:var(--teal)}
+.no{color:var(--red)}
+.steps{margin:4px 0 0;padding:0;list-style:none}
+.steps li{padding:9px 0;border-bottom:1px solid var(--line)}
+.steps b{font:700 16px/1.3 var(--head);display:block}
+.steps span{display:block;overflow-wrap:anywhere}
+#bookbox{padding:14px 16px 14px;background:var(--soft);border:1px solid var(--line)}
+#bookbox h2{color:var(--purple)}
+#bookbox p{margin:4px 0 8px}
+#bookbox tr:last-child td{border-bottom:0}
+footer{border-top:1px solid var(--line)}
+footer div{max-width:1640px;margin:0 auto;padding:16px var(--pad) 30px;color:var(--quiet);font-size:16px}
+footer p{margin:0 0 6px;max-width:100ch}
+[hidden]{display:none!important}
+@media(max-width:480px){header p{display:none}}
+@media(min-width:760px){
+ .pick{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}
+ main{display:grid;grid-template-columns:300px minmax(0,1fr);gap:26px 32px;align-items:start}
+ .l,.m,.r{display:flex;flex-direction:column;gap:26px}
+ .pick{grid-column:1/-1}.l{grid-row:2/4}.m,.r{grid-column:2}
+}
+@media(min-width:1180px){
+ main{grid-template-columns:324px minmax(0,1.42fr) minmax(0,1fr)}
+ .l,.m,.r{grid-row:2}.r{grid-column:3}
+}
+@media print{header a,.pick,button,.turn,#ask,.tog{display:none!important}main{display:block}body{font-size:11pt}}
 </style>
 </head>
 <body>
-<header class="top">
-<h1>Mohr's Circle Calculator</h1>
-<p>Companion to <em>Mechanical Behaviour of Materials</em>, Chapter 2, Section 2.7. Plane stress; clockwise shear plotted upwards, as in the book.</p>
-</header>
-<div class="wrap">
-<div class="main">
-<section class="ctl panel" aria-label="Stresses">
-<label for="sx">σ<sub>x</sub></label>
-<div class="row"><input id="sx" type="number" step="any" value="95"><span class="unit">MPa</span></div>
-<label for="sy">σ<sub>y</sub></label>
-<div class="row"><input id="sy" type="number" step="any" value="25"><span class="unit">MPa</span></div>
-<label for="txy">τ<sub>xy</sub> (on the +x face, in +y)</label>
-<div class="row"><input id="txy" type="number" step="any" value="20"><span class="unit">MPa</span></div>
-<label for="th">Turn the plane by θ = <span id="thv">0</span>° (counter-clockwise +)</label>
-<input id="th" type="range" min="-90" max="90" step="0.5" value="0">
-<div class="pre">
-<button id="pWE" type="button">Book example (Dowling)</button>
-<button id="pU" type="button">Uniaxial tension</button>
-<button id="pS" type="button">Pure shear</button>
-<button id="pB" type="button">Thin pipe, p r/t</button>
-</div>
-<p class="note">The pipe preset is a hoop stress of 120 MPa and an axial stress of 60 MPa (illustrative).</p>
-</section>
-<div class="figbox"><div class="fig" id="fig"><svg id="svg" role="img" aria-label="Mohr's circle for the stresses entered"></svg></div></div>
-<section class="res">
-<div>
-<h2>Results</h2>
-<table><thead><tr><th>Quantity</th><th>Value</th><th>From</th></tr></thead><tbody id="tb"></tbody></table>
-</div>
-<div>
-<h2>Check against the book</h2>
-<div id="chk" class="check off"></div>
-<h2 style="margin-top:18px">The plane at θ</h2>
-<div class="fig small"><svg id="el" role="img" aria-label="The element turned through theta"></svg></div>
-</div>
-</section>
-</div>
-</div>
-<footer>
-<p>Based on H. M. Mamun Al Rashed, <em>Mechanical Behaviour of Materials</em>, 3rd edition, the textbook for MME 313, Department of Materials and Metallurgical Engineering, BUET, Dhaka (2026), Chapter 2, Section 2.7.</p>
-<p>Calculator built by Claude (Anthropic) for the author.</p>
-</footer>
+<header><div class="in">
+ <h1>Mohr’s circle calculator</h1>
+ <a href="./">Online companion</a>
+ <p>Stress and strain in two and three dimensions, with the Mohr’s circle problems of <em>Mechanical Behaviour of Materials</em>.</p>
+</div></header>
+<main>
+ <section class="pick" aria-label="Start">
+  <div><label for="mode">What do you know?</label>
+   <select id="mode">
+    <optgroup label="Two dimensions">
+     <option value="xy">The stresses on the x and y faces</option>
+     <option value="back">The stresses on one turned plane</option>
+     <option value="cr">The centre and the radius of the circle</option>
+     <option value="sum">Two states of stress acting together</option>
+     <option value="gauge">Three strain-gauge readings (a rosette)</option>
+     <option value="strain">The strains</option>
+     <option value="vessel">A thin-walled vessel or pipe</option>
+     <option value="shaft">A solid shaft and its loads</option>
+     <option value="crack">The tip of a crack</option>
+    </optgroup>
+    <optgroup label="Three dimensions">
+     <option value="six">All six stresses</option>
+     <option value="three">The three principal stresses</option>
+    </optgroup>
+   </select></div>
+  <div><label for="prob">Or load a problem of the book</label><select id="prob"></select></div>
+ </section>
+
+ <div class="l">
+ <section id="known" aria-labelledby="h-known">
+  <div class="top"><h2 id="h-known">What is known</h2></div>
+  <div id="fields" class="fields"></div>
+  <p class="hint" id="hint"></p>
+  <p class="err" id="err" role="alert" hidden></p>
+ </section>
+ <section id="bookbox" aria-labelledby="h-book" hidden>
+  <h2 id="h-book"></h2><p id="bookn"></p><table><tbody id="booktb"></tbody></table><button type="button" id="again" hidden>Back to the book’s numbers</button>
+ </section>
+ <section id="ask" aria-labelledby="h-ask">
+  <h2 id="h-ask">Questions</h2>
+  <details id="d-mat"><summary>Will it yield, break or cleave?</summary>
+   <div class="fields">
+    <label class="wide">The material is <select id="kind"><option value="">not given</option><option value="ductile">ductile (it yields)</option><option value="brittle">brittle (it breaks)</option><option value="cleave">a steel that may cleave</option></select></label>
+    <label data-k="ductile cleave">σ<sub>YS</sub> <span class="u">MPa</span><input type="number" step="any" min="0" id="YS" value="350"></label>
+    <label data-k="cleave">σ<sub>cl</sub> <span class="u">MPa</span><input type="number" step="any" min="0" id="cl" value="560"></label>
+    <label data-k="brittle">σ<sub>UTS</sub> <span class="u">MPa</span><input type="number" step="any" min="0" id="UTS" value="214"></label>
+    <label data-k="brittle">σ<sub>UCS</sub> <span class="u">MPa</span><input type="number" step="any" min="0" id="UCS" value="770"></label>
+    <label data-k="brittle" class="wide">Coulomb–Mohr line fitted to <select id="fit"><option value="angle">compressive strength and fracture angle</option><option value="both">both strengths</option></select></label>
+    <label data-k="brittle" data-f="angle">θ<sub>c</sub> in compression <span class="u">degrees</span><input type="number" step="any" id="thc" value="37"></label>
+   </div><p class="say" id="a-mat" aria-live="polite"></p></details>
+  <details id="d-find"><summary>At which angle does σ<sub>x′</sub> have a given value?</summary>
+   <div class="fields"><label>σ<sub>x′</sub> wanted <span class="u">MPa</span><input type="number" step="any" id="target"></label></div>
+   <p class="say" id="a-find" aria-live="polite"></p></details>
+  <details id="d-limit"><summary>How large may the shear stress be?</summary>
+   <p class="say" id="a-limit" aria-live="polite"></p></details>
+  <details id="d-gauges"><summary>What would strain gauges read?</summary>
+   <div class="fields">
+    <label>E <span class="u">GPa</span><input type="number" step="any" min="0" id="gE" value="200"></label>
+    <label>ν<input type="number" step="any" id="gnu" value="0.3"></label>
+    <label class="wide">Gauges a, b and c at <select id="gtype"><option value="45">0°, 45° and 90°</option><option value="60">0°, 60° and 120°</option></select></label>
+   </div><p class="say" id="a-gauges" aria-live="polite"></p></details>
+  <details id="d-diam"><summary>Which diameter gives a safety factor?</summary>
+   <div class="fields"><label>Safety factor wanted<input type="number" step="any" min="0" id="X" value="2"></label></div>
+   <p class="say" id="a-diam" aria-live="polite"></p></details>
+  <div class="under"><button type="button" id="link">Copy a link to these numbers</button></div>
+ </section>
+ </div>
+
+ <div class="m">
+ <section id="see" aria-labelledby="h-see">
+  <div class="top"><h2 id="h-see">The circle</h2><div class="togs">
+   <span class="tog" id="which" role="group" aria-label="Stress or strain"><button type="button" data-view="stress">Stress</button><button type="button" data-view="strain">Strain</button></span>
+   <span class="tog" id="rings" role="group" aria-label="Circles shown"><button type="button" data-rings="1">x–y circle</button><button type="button" data-rings="3">All three circles</button></span></div></div>
+  <div class="draw" id="circle"><svg id="svg" role="img" aria-labelledby="h-see"></svg></div>
+  <div id="turn2">
+   <div class="turn"><label for="th">Turn the plane by θ, counter-clockwise positive (or drag X′ on the circle)</label>
+    <input type="range" id="th" min="-90" max="90" step="0.5" value="0"><input type="number" id="thn" min="-90" max="90" step="any" value="0" aria-label="θ in degrees"></div>
+   <div class="under"><button type="button" data-turn="0">θ = 0</button><button type="button" data-turn="th1">To σ<sub>1</sub></button><button type="button" data-turn="th2">To σ<sub>2</sub></button><button type="button" data-turn="ths">To the largest in-plane shear</button></div>
+  </div>
+  <div id="turn3" hidden>
+   <p class="say">Choose a plane by the direction of its normal, as three numbers in proportion, or drag N on the circles.</p>
+   <div class="fields trio">
+    <label>l, along <span class="ax">x</span><input type="number" step="any" id="pl" value="1"></label>
+    <label>m, along <span class="ay">y</span><input type="number" step="any" id="pm" value="1"></label>
+    <label>n, along <span class="az">z</span><input type="number" step="any" id="pn" value="1"></label></div>
+   <div class="under"><button type="button" data-plane="oct">Octahedral plane</button><button type="button" data-plane="max">Plane of the largest shear</button><button type="button" data-plane="p1">Plane of σ<sub>1</sub></button></div>
+  </div>
+  <p class="key" id="key"></p>
+ </section>
+ <section id="read" aria-labelledby="h-read"><div class="top"><h2 id="h-read">Results</h2></div><table><tbody id="tb"></tbody></table></section>
+ </div>
+
+ <div class="r">
+ <section id="body" aria-labelledby="h-body">
+  <div class="top"><h2 id="h-body">The element</h2>
+   <span class="tog" id="solidb" role="group" aria-label="Element shown"><button type="button" data-solid="flat">Square</button><button type="button" data-solid="xyz">Cube</button><button type="button" data-solid="pri">Principal</button></span></div>
+  <div class="draw" id="solid"><svg id="el" role="img" aria-labelledby="h-body"></svg></div>
+  <p class="key" id="key2"></p>
+ </section>
+ <section id="work" aria-labelledby="h-work"><h2 id="h-work">The working, step by step</h2><ol class="steps" id="steps"></ol></section>
+ </div>
+</main>
+<footer><div>
+ <p>From H. M. Mamun Al Rashed, <em>Mechanical Behaviour of Materials</em>, 3rd edition, the textbook for MME 313, Department of Materials and Metallurgical Engineering, BUET, Dhaka, 2027. Page numbers are those of the printed book.</p>
+ <p>Calculator built by Claude (Anthropic) for the author.</p>
+</div></footer>
 <script>
-{
-const $=id=>document.getElementById(id);
-const ins=["sx","sy","txy","th"].map($);
-const f1=x=>(Math.abs(x)<0.05?0:x).toFixed(1);
-const sense=a=>Math.abs(a)<0.05?"(on x)":a>0?"counter-clockwise":"clockwise";
-const deg=Math.PI/180;
-let S={};
-function solve(){
-  const sx=+$("sx").value||0,sy=+$("sy").value||0,t=+$("txy").value||0,th=+$("th").value||0;
-  const C=(sx+sy)/2,a=(sx-sy)/2,R=Math.hypot(a,t);
-  const s1=C+R,s2=C-R;
-  const tp=R>1e-9?Math.atan2(2*t,sx-sy)/deg/2:0;
-  const ts=tp-45;
-  const c2=Math.cos(2*th*deg),n2=Math.sin(2*th*deg);
-  const sxp=C+a*c2+t*n2,txp=-a*n2+t*c2;
-  const p=[s1,s2,0];
-  const tmax=(Math.max(...p)-Math.min(...p))/2;
-  const vm=Math.sqrt(s1*s1-s1*s2+s2*s2);
-  S={sx,sy,t,th,C,a,R,s1,s2,tp,ts,sxp,txp,tmax,vm};
+"use strict";
+/* ---------- 1. The mechanics: pure functions, no page ---------- */
+const DEG=Math.PI/180;
+const norm180=a=>{a=((a%180)+180)%180;return a>90+1e-9?a-180:a;};           // a plane and its opposite are the same plane
+function inplane(sx,sy,t){                                                  // Mohr's circle of the x-y block
+  const C=(sx+sy)/2,a=(sx-sy)/2,R=Math.hypot(a,t),flat=R<1e-9*Math.max(1,Math.abs(sx),Math.abs(sy));
+  const th1=flat?null:norm180(Math.atan2(t,a)/DEG/2);
+  return {C,a,R:flat?0:R,s1:C+R,s2:C-R,th1,th2:flat?null:norm180(th1+90),ths:flat?null:norm180(th1-45)};
 }
-function table(){
-  const r=[
-    ["Centre C = (σ<sub>x</sub>+σ<sub>y</sub>)/2",f1(S.C)+" MPa","Section 2.7"],
-    ["Radius R = τ<sub>3</sub>, max in-plane shear",f1(S.R)+" MPa","Section 2.7"],
-    ["σ<sub>1</sub> = C + R",f1(S.s1)+" MPa","Principal stresses"],
-    ["σ<sub>2</sub> = C − R",f1(S.s2)+" MPa","same"],
-    ["θ<sub>p</sub>, x to the plane of σ<sub>1</sub>",S.R>1e-9?Math.abs(S.tp).toFixed(1)+"° "+sense(S.tp):"any plane","tan 2θ<sub>p</sub> = 2τ<sub>xy</sub>/(σ<sub>x</sub>−σ<sub>y</sub>)"],
-    ["θ<sub>s</sub>, plane carrying τ<sub>x′y′</sub> = +τ<sub>3</sub>",S.R>1e-9?Math.abs(S.ts).toFixed(1)+"° "+sense(S.ts):"—","45° from θ<sub>p</sub>"],
-    ["σ<sub>x′</sub> at θ = "+S.th+"°",f1(S.sxp)+" MPa","Transformation equations"],
-    ["τ<sub>x′y′</sub> at θ = "+S.th+"°",f1(S.txp)+" MPa","same"],
-    ["τ<sub>max</sub>, absolute (σ<sub>3</sub> = 0)",f1(S.tmax)+" MPa","Section 2.8, three circles"],
-    ["von Mises σ̄ (plane stress)",f1(S.vm)+" MPa","Section 2.10"]
-  ];
-  $("tb").innerHTML=r.map(x=>`<tr><td class="sym">${x[0]}</td><td class="n">${x[1]}</td><td>${x[2]}</td></tr>`).join("");
-  const ex=S.sx===95&&S.sy===25&&S.t===20;
-  const ck=$("chk");
-  if(ex){
-    const ok=f1(S.s1)==="100.3"&&f1(S.s2)==="19.7"&&f1(S.R)==="40.3"&&Math.abs(S.tp).toFixed(1)==="14.9"&&Math.abs(S.ts).toFixed(1)==="30.1";
-    ck.className="check";
-    ck.innerHTML=(ok?"✓ Matches":"✗ Does not match")+" the worked example “Mohr's Circle for a Free-Surface Stress State” (Chapter 2): σ<sub>1</sub> = 100.3 MPa, σ<sub>2</sub> = 19.7 MPa, τ<sub>3</sub> = 40.3 MPa, θ<sub>p</sub> = 14.9° counter-clockwise, θ<sub>s</sub> = 30.1° clockwise.";
-  }else{ck.className="check off";ck.textContent="Press “Book example” to load the worked example and compare with the book's answers. Then change one number and watch the circle move.";}
-  $("thv").textContent=S.th;
-}
-function arc(px,py,C,r,a0,a1,k){
-  const P=f=>[px(C+r*Math.cos(f)),py(r*Math.sin(f))];
-  const [x0,y0]=P(a0),[x1,y1]=P(a1);
-  const large=Math.abs(a1-a0)>Math.PI?1:0,sw=a1>a0?0:1;
-  return `M${x0},${y0} A${r*k},${r*k} 0 ${large} ${sw} ${x1},${y1}`;
-}
-const svg=$("svg");
-function draw(){
-  const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
-  const R=Math.max(S.R,1e-6),C=S.C;
-  const lo=Math.min(0,S.s2,S.sx,S.sy),hi=Math.max(0,S.s1,S.sx,S.sy);
-  const span=Math.max(hi-lo,1),tspan=Math.max(2*R,1);
-  const m={l:40,r:W<520?40:70,t:36,b:40};
-  const k=Math.min((W-m.l-m.r)/span,(H-m.t-m.b)/tspan);
-  const ox=m.l+((W-m.l-m.r)-k*span)/2-k*lo,oy=H/2;
-  const px=s=>ox+k*s,py=t=>oy-k*t;
-  const al=Math.atan2(-S.t,S.a),be=al+2*S.th*deg;
-  const X=[S.sx,-S.t],Y=[S.sy,S.t],Xp=[S.sxp,-S.txp];
-  const pt=(p,c,lab,anc)=>`<circle cx="${px(p[0])}" cy="${py(p[1])}" r="5" fill="${c}"/><text x="${px(p[0])+(anc==="end"?-9:9)}" y="${py(p[1])+(p[1]>=0?-8:18)}" text-anchor="${anc}">${lab}</text>`;
-  const ra=Math.min(R*0.38,(W/6)/k);
-  let g=`<line x1="${px(lo)-20}" y1="${oy}" x2="${W-8}" y2="${oy}" stroke="var(--mut)"/>
-<text x="${W-10}" y="${oy+22}" text-anchor="end">σ (MPa)</text>
-<line x1="${px(0)}" y1="${H-8}" x2="${px(0)}" y2="8" stroke="var(--mut)"/>
-<text x="${px(0)+8}" y="20">τ, clockwise +</text>
-<circle cx="${px(C)}" cy="${oy}" r="${R*k}" fill="color-mix(in srgb,var(--navy) 7%,transparent)" stroke="var(--navy)" stroke-width="2.2"/>
-<line x1="${px(X[0])}" y1="${py(X[1])}" x2="${px(Y[0])}" y2="${py(Y[1])}" stroke="var(--navy)" stroke-dasharray="5 4"/>
-<line x1="${px(C)}" y1="${oy}" x2="${px(Xp[0])}" y2="${py(Xp[1])}" stroke="var(--pur)" stroke-width="2"/>`;
-  if(S.R>1e-9){
-    g+=`<path d="${arc(px,py,C,ra,al,0,k)}" fill="none" stroke="var(--teal)" stroke-width="2"/>`;
-    if(Math.abs(S.th)>0.01)g+=`<path d="${arc(px,py,C,ra*1.45,al,be,k)}" fill="none" stroke="var(--pur)" stroke-width="2" stroke-dasharray="6 3"/>`;
+const turned=(sx,sy,t,th)=>{const C=(sx+sy)/2,a=(sx-sy)/2,c=Math.cos(2*th*DEG),s=Math.sin(2*th*DEG);
+  return {sn:C+a*c+t*s,sy2:C-a*c-t*s,tn:-a*s+t*c};};
+function eig3(T){                                                           // Jacobi rotations for a symmetric matrix
+  const A=T.map(r=>r.slice()),V=[[1,0,0],[0,1,0],[0,0,1]];
+  const big=Math.max(...A.flat().map(Math.abs),1e-300);
+  for(let k=0;k<60;k++){
+    let p=0,q=1;for(const [i,j] of [[0,1],[0,2],[1,2]])if(Math.abs(A[i][j])>Math.abs(A[p][q])){p=i;q=j;}
+    if(Math.abs(A[p][q])<1e-15*big)break;
+    const f=(A[q][q]-A[p][p])/(2*A[p][q]),t=(f>=0?1:-1)/(Math.abs(f)+Math.hypot(f,1)),c=1/Math.hypot(t,1),s=t*c;
+    for(let i=0;i<3;i++){const x=A[i][p],y=A[i][q];A[i][p]=c*x-s*y;A[i][q]=s*x+c*y;}
+    for(let i=0;i<3;i++){const x=A[p][i],y=A[q][i];A[p][i]=c*x-s*y;A[q][i]=s*x+c*y;}
+    for(let i=0;i<3;i++){const x=V[i][p],y=V[i][q];V[i][p]=c*x-s*y;V[i][q]=s*x+c*y;}
   }
-  g+=`<circle cx="${px(C)}" cy="${oy}" r="3.5" fill="var(--ink)"/><text x="${px(C)}" y="${oy+20}" text-anchor="middle">C</text>`;
-  g+=`<circle cx="${px(S.s1)}" cy="${oy}" r="5" fill="var(--teal)"/><text x="${px(S.s1)-8}" y="${oy-10}" text-anchor="end">σ₁ = ${f1(S.s1)}</text>`;
-  g+=`<circle cx="${px(S.s2)}" cy="${oy}" r="5" fill="var(--teal)"/><text x="${px(S.s2)-8}" y="${oy+20}" text-anchor="end">σ₂ = ${f1(S.s2)}</text>`;
-  g+=pt(X,"var(--navy)","X","start")+pt(Y,"var(--navy)","Y","end");
-  if(Math.abs(S.th)>0.01)g+=pt(Xp,"var(--pur)","X′ (θ = "+S.th+"°)",Xp[0]>=C?"start":"end");
-  svg.innerHTML=g;
-  drawEl();
+  const o=[0,1,2].sort((i,j)=>A[j][j]-A[i][i]);
+  const val=o.map(i=>Math.abs(A[i][i])<1e-11*big?0:A[i][i]);
+  const dir=o.map(i=>{let v=[V[0][i],V[1][i],V[2][i]].map(x=>Math.abs(x)<1e-9?0:x);
+    if(v.find(x=>x!==0)<0)v=v.map(x=>-x||0);return v;});
+  const x=cross(dir[0],dir[1]);if(dot(x,dir[2])<0)dir[2]=dir[2].map(v=>-v||0);   // right-handed set
+  return {val,dir};
 }
-const el=$("el");
-function drawEl(){
-  const W=el.clientWidth,H=el.clientHeight;if(!W||!H)return;
-  const cx=W/2,cy=H/2,s=Math.min(W,H)*0.26;
-  el.innerHTML=`<line x1="${cx-s*1.7}" y1="${cy}" x2="${cx+s*1.7}" y2="${cy}" stroke="var(--mut)" stroke-dasharray="3 3"/><text x="${cx+s*1.7}" y="${cy+18}" text-anchor="end">x</text>
-<g transform="rotate(${-S.th} ${cx} ${cy})"><rect x="${cx-s/2}" y="${cy-s/2}" width="${s}" height="${s}" fill="color-mix(in srgb,var(--pur) 14%,transparent)" stroke="var(--pur)" stroke-width="2"/>
-<line x1="${cx+s/2}" y1="${cy}" x2="${cx+s*1.35}" y2="${cy}" stroke="var(--pur)" stroke-width="2.5"/><path d="M${cx+s*1.35},${cy} l-9,-5 v10 z" fill="var(--pur)"/>
-<text x="${cx+s*1.45}" y="${cy+5}">x′</text></g>
-<text x="12" y="${H-12}">σ<tspan baseline-shift="sub" font-size="11">x′</tspan> = ${f1(S.sxp)} MPa, τ<tspan baseline-shift="sub" font-size="11">x′y′</tspan> = ${f1(S.txp)} MPa</text>`;
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const unit=v=>{const n=Math.hypot(...v);return n>1e-12?v.map(x=>x/n):null;};
+function invariants(T){const [a,b,c]=[T[0][0],T[1][1],T[2][2]],[d,e,f]=[T[0][1],T[1][2],T[0][2]];
+  return [a+b+c,a*b+b*c+c*a-d*d-e*e-f*f,a*b*c+2*d*e*f-a*e*e-b*f*f-c*d*d];}
+function onPlane(T,n){const S=T.map(r=>dot(r,n)),sn=dot(S,n);return {S,sn,t:Math.sqrt(Math.max(0,dot(S,S)-sn*sn))};}
+function ordered(o){                                                        // what the three principal stresses give
+  const [a,b,c]=o,d=(a-b)**2+(b-c)**2+(c-a)**2;
+  return {t1:(b-c)/2,t2:(a-c)/2,t3:(a-b)/2,tmax:(a-c)/2,tmaxN:(a+c)/2,hyd:(a+b+c)/3,J2:d/6,vm:Math.sqrt(d/2),tr:a-c,
+    oct:(a+b+c)/3,toct:Math.sqrt(d)/3};
 }
-function upd(){solve();table();draw();}
-const set=(a,b,c)=>{$("sx").value=a;$("sy").value=b;$("txy").value=c;$("th").value=0;upd();};
-$("pWE").addEventListener("click",()=>set(95,25,20));
-$("pU").addEventListener("click",()=>set(100,0,0));
-$("pS").addEventListener("click",()=>set(0,0,50));
-$("pB").addEventListener("click",()=>set(60,120,0));
-ins.forEach(i=>i.addEventListener("input",upd));
-const ro=new ResizeObserver(()=>draw());ro.observe(svg);ro.observe(el);
-upd();
+/* Strains in microstrain, E in GPa, stresses in MPa. */
+const rosette=(type,a,b,c)=>type===45?{ex:a,ey:c,g:2*b-(a+c)}:{ex:a,ey:(2*b+2*c-a)/3,g:2/Math.sqrt(3)*(b-c)};
+function strainToStress(ex,ey,g,E,nu,thick){                               // free surface (plane stress), or no strain through the thickness (plane strain)
+  const e=E*1e-3,t=e/(2*(1+nu))*g;
+  if(thick){const k=e/((1+nu)*(1-2*nu)),sx=k*((1-nu)*ex+nu*ey),sy=k*((1-nu)*ey+nu*ex);return {sx,sy,sz:nu*(sx+sy),t};}
+  const k=e/(1-nu*nu);return {sx:k*(ex+nu*ey),sy:k*(ey+nu*ex),sz:0,t};
 }
+const stressToStrain=(sx,sy,sz,t,E,nu)=>{const k=1e3/E;return {ex:k*(sx-nu*(sy+sz)),ey:k*(sy-nu*(sx+sz)),ez:k*(sz-nu*(sx+sy)),g:k*2*(1+nu)*t};};
+const gaugeAt=(e,th)=>(e.ex+e.ey)/2+(e.ex-e.ey)/2*Math.cos(2*th*DEG)+e.g/2*Math.sin(2*th*DEG);
+function workBack(th,sn,tn,known,p,q){                                      // two equations, two unknowns
+  const c=Math.cos(th*DEG),s=Math.sin(th*DEG),c2=c*c-s*s;
+  let a1,b1,r1,a2,b2,r2;
+  if(known==="sx"){a1=s*s;b1=2*s*c;r1=sn-c*c*p;a2=s*c;b2=c2;r2=tn+s*c*p;}   // unknown sigma_y, tau_xy
+  else{a1=c*c*p+s*s*q;b1=2*s*c;r1=sn;a2=s*c*(q-p);b2=c2;r2=tn;}             // unknown scale k, tau_xy
+  const D=a1*b2-a2*b1;if(Math.abs(D)<1e-9*Math.max(1,Math.abs(a1),Math.abs(a2)))return null;
+  const u=(r1*b2-r2*b1)/D,t=(a1*r2-a2*r1)/D;
+  return known==="sx"?{sx:p,sy:u,t,k:null}:{sx:p*u,sy:q*u,t,k:u};
+}
+function anglesFor(sx,sy,t,target){                                         // sigma_x' = target
+  const i=inplane(sx,sy,t);if(!i.R)return Math.abs(i.C-target)<1e-9?"all":[];
+  const f=(target-i.C)/i.R;if(Math.abs(f)>1+1e-12)return [];
+  const al=Math.atan2(t,i.a)/DEG,be=Math.acos(Math.max(-1,Math.min(1,f)))/DEG;
+  const r=[norm180((al-be)/2),norm180((al+be)/2)];return Math.abs(r[0]-r[1])<1e-6?[r[0]]:r.sort((x,y)=>Math.abs(x)-Math.abs(y));
+}
+function shearLimit(sx,sy,sz,YS){                                           // largest |tau_xy| before yielding
+  const T=t=>{const i=inplane(sx,sy,t);return Math.max(i.s1,i.s2,sz)-Math.min(i.s1,i.s2,sz);};
+  let tr=null;if(T(0)<YS){let lo=0,hi=YS;for(let k=0;k<200;k++){const m=(lo+hi)/2;T(m)<YS?lo=m:hi=m;}tr=(lo+hi)/2;}
+  const v0=((sx-sy)**2+(sy-sz)**2+(sz-sx)**2)/2,vm=v0<YS*YS?Math.sqrt((YS*YS-v0)/3):null;
+  return {tr,vm};
+}
+function brittle(o,UTS,UCS,fit,thc){
+  const m=fit==="both"?(UCS-UTS)/(UCS+UTS):Math.sin((90-2*thc)*DEG);
+  const Cij=(a,b)=>(Math.abs(a-b)+m*(a+b))/(1-m),c12=Cij(o[0],o[1]),c23=Cij(o[1],o[2]),c13=Cij(o[0],o[2]);
+  const cm=Math.max(c12,c23,c13),Xcm=cm>1e-9?UCS/cm:Infinity,Xnt=o[0]>1e-9?UTS/o[0]:Infinity,Xnc=o[2]<-1e-9?UCS/-o[2]:Infinity;
+  return {m,c12,c23,c13,cm,Xcm,Xnp:Math.min(Xnt,Xnc),Xnt,Xmm:Math.min(Xcm,Xnt),tcm:UCS*(1-m)/(2*Math.sqrt(1-m*m)),mu:m/Math.sqrt(1-m*m),thc:fit==="both"?45-Math.asin(m)/DEG/2:thc};
+}
+const vessel=v=>{const p=v.p,r=v.r,t=v.tw,sph=v.shape==="sphere",h=sph?p*r/(2*t):p*r/t,L=p*r/(2*t),rm=r+t/2;
+  return {sx:L,sy:h,t:sph?0:v.Mt*1e6/(2*Math.PI*rm*rm*t),sz:v.face==="in"?-p:0};};
+const shaft=v=>({sx:32*v.Mb*1e6/(Math.PI*v.d**3)+4*v.P*1e3/(Math.PI*v.d**2),sy:0,t:16*v.Mt*1e6/(Math.PI*v.d**3),sz:0});
+function diameterFor(v,YS,X){                                               // smallest shaft with the safety factor X: [Tresca, von Mises]
+  return [4,3].map(q=>{const f=d=>{const s=shaft({...v,d});return YS/Math.sqrt(s.sx**2+q*s.t**2)-X;};
+    let hi=1e5;if(!(f(hi)>0))return null;let lo=hi;while(f(lo)>0){hi=lo;lo/=1.01;if(lo<1e-3)return null;}
+    for(let k=0;k<80;k++){const m=(lo+hi)/2;f(m)>0?hi=m:lo=m;}return hi;});
+}
+function crackTip(v){                                                       // Mode I field, K in MPa m^1/2 and r in mm
+  const A=v.K*Math.sqrt(1000/(2*Math.PI*v.rc)),q=v.ac*DEG/2,c=Math.cos(q),s=Math.sin(q),u=s*Math.sin(3*q),sx=A*c*(1-u),sy=A*c*(1+u);
+  return {sx,sy,t:A*c*s*Math.cos(3*q),sz:v.plate==="thick"?v.nu*(sx+sy):0,A};
+}
+function planeFor(o,s,t){                                                   // the plane whose point on the three circles is (s, t): cosines to the axes 1, 2, 3
+  const [a,b,c]=o,e=1e-9*Math.max(1,Math.abs(a),Math.abs(c));if(a-c<e)return [1,0,0];
+  let q;if(a-b<e||b-c<e){const n=Math.min(1,Math.max(0,(a-s)/(a-c)));q=[1-n,0,n];}
+  else q=[(t*t+(s-b)*(s-c))/((a-b)*(a-c)),(t*t+(s-c)*(s-a))/((b-c)*(b-a)),(t*t+(s-a)*(s-b))/((c-a)*(c-b))].map(x=>Math.max(0,x));
+  const S=q[0]+q[1]+q[2];return q.map(x=>Math.sqrt(x/S));
+}
+
+/* From what is known (mode and values) to the stress at the point. */
+function stateOf(mode,v){
+  let sx=0,sy=0,t=0,sz=0,tyz=0,tzx=0,extra={},err=null;
+  if(mode==="xy"){sx=v.sx;sy=v.sy;t=v.t;sz=v.sz;}
+  else if(mode==="cr"){const f=v.phi*DEG;sx=v.C+v.R*Math.cos(f);sy=v.C-v.R*Math.cos(f);t=-v.R*Math.sin(f);if(v.R<0)err="The radius of a circle cannot be negative.";}
+  else if(mode==="back"){const r=workBack(v.th0,v.sp,v.tp,v.known,v.known==="sx"?v.sxk:v.ra,v.rb);
+    if(r){sx=r.sx;sy=r.sy;t=r.t;extra.k=r.k;}else err="These values do not fix the state: the two equations are not independent for this angle.";}
+  else if(mode==="sum"){sx=v.sx+v.sx2;sy=v.sy+v.sy2;t=v.t+v.t2;}
+  else if(mode==="gauge"||mode==="strain"){const e=mode==="gauge"?rosette(v.type,v.ea,v.eb,v.ec):{ex:v.ex,ey:v.ey,g:v.g};
+    if(!(v.E>0)||!(v.nu>-1&&v.nu<0.5))err="E must be positive, and ν must lie between −1 and 0.5.";
+    const thick=v.through==="thick",s=strainToStress(e.ex,e.ey,e.g,v.E,v.nu,thick);({sx,sy,t,sz}=s);
+    const ez=thick?0:-v.nu/(1-v.nu)*(e.ex+e.ey),i=inplane(e.ex,e.ey,e.g/2),o=[i.s1,i.s2,ez].sort((a,b)=>b-a);
+    extra.e={...e,ez,...{C:i.C,R:i.R,e1:i.s1,e2:i.s2,th1:i.th1,th2:i.th2,gmax:2*i.R,o,gabs:o[0]-o[2]}};}
+  else if(mode==="vessel"){if(!(v.r>0&&v.tw>0))err="The radius and the wall thickness must be positive.";else({sx,sy,t,sz}=vessel(v));}
+  else if(mode==="shaft"){if(!(v.d>0))err="The diameter must be positive.";else({sx,sy,t,sz}=shaft(v));}
+  else if(mode==="crack"){if(!(v.rc>0))err="The distance from the crack tip must be positive.";else{const s=crackTip(v);({sx,sy,t,sz}=s);extra.A=s.A;}}
+  else if(mode==="six"){sx=v.sx;sy=v.sy;sz=v.sz;t=v.t;tyz=v.tyz;tzx=v.tzx;}
+  else if(mode==="three"){sx=v.s1;sy=v.s2;sz=v.s3;}
+  const D3=mode==="six"||mode==="three";
+  if(D3&&v.press){sx-=v.press;sy-=v.press;sz-=v.press;}
+  const T=[[sx,t,tzx],[t,sy,tyz],[tzx,tyz,sz]],i=inplane(sx,sy,t);
+  let o,dir;
+  if(!tyz&&!tzx){                                                           // z is a principal axis: exact, no iteration
+    const h=(i.th1||0)*DEG,L=[[i.s1,[Math.cos(h),Math.sin(h),0]],[i.s2,[-Math.sin(h),Math.cos(h),0]],[sz,[0,0,1]]]
+      .map(([a,d])=>[a,d.map(x=>Math.abs(x)<1e-9?0:x)]).sort((a,b)=>b[0]-a[0]);
+    o=L.map(x=>x[0]);dir=L.map(x=>x[1]).map(d=>d.find(x=>x!==0)<0?d.map(x=>-x||0):d);
+    if(dot(cross(dir[0],dir[1]),dir[2])<0)dir[2]=dir[2].map(x=>-x||0);
+  }else{const e=eig3(T);o=e.val;dir=e.dir;}
+  return {mode,D3,sx,sy,sz,t,tyz,tzx,T,...i,o,dir,...ordered3(o),inv:invariants(T),err,...extra};
+}
+function ordered3(o){const r=ordered(o);return {tau1:r.t1,tau2:r.t2,tau3:r.t3,tmax:r.tmax,tmaxN:r.tmaxN,hyd:r.hyd,J2:r.J2,vm:r.vm,tr:r.tr,oct:r.oct,toct:r.toct,
+  triax:r.vm>1e-9?r.hyd/r.vm:null,constr:r.vm>1e-9?o[0]/r.vm:null};}
+/* ---------- 2. The problems of the book: the data, and the answers printed there ----------
+   ans: [what, key of the result, the book's value as printed, unit if not MPa, tolerance if the book rounded on the way] */
+const duct=YS=>({kind:"ductile",YS}),brit=(UTS,UCS,fit)=>({kind:"brittle",UTS,UCS,fit:fit||"angle",thc:37}),clv=(YS,cl)=>({kind:"cleave",YS,cl});
+const xy=(sx,sy,t,sz)=>({sx,sy,t,sz:sz||0}),pr=(s1,s2,s3)=>({s1,s2,s3,press:0});
+const BOOK=[
+["Appendix A, worked examples",[
+ {id:"exA.1",n:"Worked Example A.1",p:975,t:"Principal stresses and maximum shear stress",m:"xy",v:xy(-20,90,60),ans:[["σ_1","s1","116.39"],["σ_2","s2","-46.39"],["τ_3","R","81.39"]]},
+ {id:"exA.2",n:"Worked Example A.2",p:976,t:"Stresses on a rotated plane",m:"xy",v:xy(100,20,-30),th:-25,ans:[["σ_x′","sn","108.69"],["τ_x′y′","tn","11.36"]]}]],
+["Appendix A, beginner",[
+ {id:"A1",p:977,t:"Centre and radius",m:"xy",v:xy(90,20,25),ans:[["C","C","55"],["R","R","43.01"]]},
+ {id:"A2",p:977,t:"Principal stresses and maximum shear stress",m:"xy",v:xy(-40,60,-30),ans:[["σ_1","s1","68.31"],["σ_2","s2","-48.31"],["τ_3","R","58.31"]]},
+ {id:"A3",p:977,t:"Orientation of the principal planes",m:"xy",v:xy(50,-10,40),ans:[["θ_p, plane of σ_1","th1","26.57","°"]]},
+ {id:"A4",p:977,t:"Stresses from principal stresses",m:"xy",v:xy(120,40,0),three:1,ans:[["τ_3","R","40"],["normal stress on its planes","C","80"]]},
+ {id:"A5",p:977,t:"Pure shear",m:"xy",v:xy(0,0,60),ans:[["σ_1","s1","60"],["its plane","th1","45","°"],["σ_2","s2","-60"],["its plane","th2m","135","°"]]},
+ {id:"A6",p:977,t:"Uniaxial tension",m:"xy",v:xy(80,0,0),th:30,ans:[["σ_x′","sn","60"],["τ_x′y′","tn","-34.64"]]},
+ {id:"A7",p:977,t:"Stresses on a rotated plane",m:"xy",v:xy(20,100,40),th:45,ans:[["σ_x′","sn","100"],["τ_x′y′","tn","40"]]},
+ {id:"A8",p:977,t:"Equal biaxial tension",m:"xy",v:xy(75,75,0),three:1,ans:[["σ_1","s1","75"],["σ_2","s2","75"],["τ_3","R","0"]]},
+ {id:"A9",p:977,t:"Working backwards",m:"cr",v:{C:25,R:45,phi:0},ans:[["σ_x","sx","70"],["σ_y","sy","-20"],["τ_xy","t","0"]]},
+ {id:"A10",p:978,t:"Biaxial compression",m:"xy",v:xy(-30,-90,20),three:1,ans:[["σ_1","s1","-23.94"],["σ_2","s2","-96.06"],["τ_3","R","36.06"]]}]],
+["Appendix A, intermediate",[
+ {id:"A11",p:985,t:"Cylindrical pressure vessel",m:"xy",v:xy(200,100,0),three:1,ans:[["τ_3","R","50"],["τ_max","tmax","100"]]},
+ {id:"A12",p:985,t:"Automotive drive shaft",m:"xy",v:xy(60,0,80),ans:[["σ_1","s1","115.44"],["σ_2","s2","-55.44"]]},
+ {id:"A13",p:985,t:"Welded steel plate",m:"xy",v:xy(90,0,0),th:30,ans:[["σ_n","sn","67.50"],["τ_nt","tn","-38.97"]]},
+ {id:"A14",p:985,t:"Structural I-beam",m:"xy",v:xy(-150,0,50),ans:[["σ_2","s2","-165.14"],["θ_p, plane of σ_2","th2","-16.85","°"]]},
+ {id:"A15",p:985,t:"Aircraft wing spar",m:"xy",v:xy(40,-10,-30),ans:[["C","C","15"],["τ_3","R","39.05"]]}]],
+["Appendix A, advanced",[
+ {id:"A16",p:990,t:"Strain-gauge data on an aerospace bracket",m:"gauge",v:{type:45,ea:800,eb:500,ec:-200,E:70,nu:.33},three:1,ans:[["γ_xy","e.g","400"," µε"],["σ_x","sx","57.66"],["σ_y","sy","5.03"],["τ_xy","t","10.53"],["σ_1","s1","59.69"],["σ_2","s2","3.00"],["τ_3","R","28.34"],["τ_max","tmax","29.84"]]},
+ {id:"A17",p:990,t:"Design limit for yielding in a drive component",m:"xy",v:xy(120,-40,0),mat:duct(350),open:"limit",ans:[["largest |τ_xy|, Tresca","lim.tr","155.64"]]},
+ {id:"A18",p:990,t:"A stress state from angled measurements",m:"back",v:{th0:30,sp:25,tp:-65,known:"sx",sxk:80,ra:25,rb:5},th:30,ans:[["σ_y","sy","-35.17"],["τ_xy","t","-30.26"],["σ_1","s1","87.47"]]},
+ {id:"A19",p:990,t:"Orientation of a brittle sensor",m:"xy",v:xy(100,20,45),target:90,open:"find",ans:[["θ","find.0","-5.87","°"],["or","find.1","54.24","°"]]},
+ {id:"A20",p:991,t:"Shot peening and an operating load",m:"sum",v:{sx:-50,sy:-50,t:0,sx2:0,sy2:0,t2:75},ans:[["σ_1","s1","25"],["its plane","th1","45","°"],["σ_2","s2","-125"],["its plane","th2m","135","°"]]}]],
+["Appendix A, Mohr’s three circles",[
+ {id:"A21",p:997,t:"A rotating disc",m:"xy",v:xy(60,110,25),three:1,ans:[["σ_1","s1","120.36"],["its plane","th1","67.5","°"],["σ_2","s2","49.64"],["τ_3","R","35.36"],["τ_max","tmax","60.18"]]},
+ {id:"A22",p:997,t:"Under a washer",m:"xy",v:xy(60,20,15,-40),three:1,ans:[["σ_1","o.0","65"],["σ_2","o.1","15"],["σ_3","o.2","-40"],["τ_max","tmax","52.5"],["normal stress on its planes","tmaxN","12.5"]]},
+ {id:"A23",p:997,t:"Which circle is the largest?",m:"xy",v:xy(80,30,30),three:1,open:"limit",ans:[["|τ_xy| for a circle through the origin","torig","48.99"],["τ_3","R","39.05"],["τ_max","tmax","47.03"]]},
+ {id:"A23b",n:"Appendix A, Problem 23, the larger shear",p:997,t:"Which circle is the largest?",m:"xy",v:xy(80,30,60),three:1,ans:[["τ_3","R","65"],["τ_max","tmax","65"]]},
+ {id:"A24",p:998,t:"Plane-strain rolling",m:"three",v:pr(40,-60,-160),pl:[1,1,1],ans:[["τ_1","tau1","50"],["τ_2 = τ_max","tau2","100"],["τ_3","tau3","50"],["σ_oct","oct","-60"],["τ_oct","toct","81.65"],["flow stress, Tresca","tr","200"],["flow stress, von Mises","vm","173.2"]]}]],
+["Chapter 2, plane stress",[
+ {id:"ex2.13",p:220,t:"An unknown state from one rotated plane",m:"back",v:{th0:45,sp:50,tp:5,known:"ratio",sxk:0,ra:25,rb:5},th:45,ans:[["σ_x","sx","-12.5"],["σ_y","sy","-2.5"],["τ_xy","t","57.5"],["σ_y′","sy2","-65"]]},
+ {id:"ex2.14",n:"Worked Examples 2.14 and 2.16",p:228,t:"Principal stresses on a free surface",m:"xy",v:xy(95,25,20),ans:[["σ_1","s1","100.3"],["σ_2","s2","19.7"],["θ_p","th1","14.9","°"],["τ_3","R","40.3"],["θ_s","ths","-30.1","°"]]},
+ {id:"ex2.15a",p:237,t:"Uniaxial tension",m:"xy",v:xy(100,0,0),ans:[["σ_1","s1","100"],["σ_2","s2","0"],["τ_3","R","50"]]},
+ {id:"ex2.15b",p:237,t:"Pure shear, clockwise on the x-faces",m:"xy",v:xy(0,0,-60),ans:[["σ_1","s1","60"],["σ_2","s2","-60"],["τ_3","R","60"],["plane of σ_1","th1","-45","°"]]},
+ {id:"ex2.17",p:238,t:"Both rotations on the circle",m:"xy",v:xy(-12.5,-2.5,57.5),th:45,ans:[["σ_x′ at 45°","sn","50"],["τ_x′y′ at 45°","tn","5"],["σ_x′ at −45°","sy2","-65"]]},
+ {id:"pr2.9",n:"Chapter 2, Problems 9 to 11",p:332,t:"An inclined plane, the principal stresses and the circle",m:"xy",v:xy(-80,120,-60),th:30,ans:[["σ_x′ at 30°","sn","-81.96"],["τ_x′y′ at 30°","tn","56.60"],["σ_1","s1","136.62"],["σ_2","s2","-96.62"],["τ_3","R","116.62"],["plane of σ_1","th1","-74.52","°"],["plane of σ_2","th2","15.48","°"]]}]],
+["Chapter 2, three dimensions",[
+ {id:"ex2.18",p:246,t:"One principal axis is known",m:"six",v:{sx:0,sy:200,sz:-280,t:-240,tyz:0,tzx:0,press:0},ans:[["σ_1","o.0","360"],["σ_2","o.1","-160"],["σ_3","o.2","-280"],["l_1","dir.0.0","0.555",""],["m_1","dir.0.1","-0.832",""],["τ_max","tmax","320"]]},
+ {id:"ex2.19",p:247,t:"The characteristic equation",m:"six",v:{sx:30,sy:20,sz:-20,t:60,tyz:40,tzx:20,press:0},ans:[["I_1","inv.0","30"],["I_2","inv.1","-6000"," MPa²"],["I_3","inv.2","100000"," MPa³"],["σ_1","o.0","100"],["σ_2","o.1","-20"],["σ_3","o.2","-50"],["l_1","dir.0.0","0.667",""],["m_1","dir.0.1","0.667",""],["n_1","dir.0.2","0.333",""],["τ_max","tmax","75"]]},
+ {id:"fig2.33a",p:251,t:"Uniaxial tension",m:"three",v:pr(100,0,0),ans:[["τ_max = σ_1/2","tmax","50"]]},
+ {id:"fig2.33b",p:251,t:"Uniaxial compression",m:"three",v:pr(0,0,-100),ans:[["τ_max = |σ_3|/2","tmax","50"]]},
+ {id:"fig2.33c",p:251,t:"Biaxial tension",m:"three",v:pr(100,50,0),ans:[["τ_max = σ_1/2","tmax","50"],["τ_1 = τ_3 = σ_1/4","tau1","25"]]},
+ {id:"fig2.33d",p:251,t:"Triaxial tension",m:"three",v:pr(100,50,50),ans:[["τ_max = σ_1/4","tmax","25"]]},
+ {id:"fig2.33e",p:251,t:"Tension and biaxial compression",m:"three",v:pr(100,-50,-50),ans:[["τ_max = 3σ_1/4","tmax","75"]]},
+ {id:"ex2.20",p:253,t:"Generalised plane stress",m:"xy",v:xy(100,-60,80,40),three:1,ans:[["σ_1","o.0","133.1"],["σ_2","o.1","40"],["σ_3","o.2","-93.1"],["θ_p","th1","22.5","°"],["τ_1","tau1","66.6"],["τ_2 = τ_max","tau2","113.1"],["τ_3","tau3","46.6"]]},
+ {id:"ex2.21",p:253,t:"Particular planes on the three circles",m:"three",v:pr(120,40,-60),pl:[.8,.6,0],ans:[["τ_max","tmax","90"],["σ_n on the plane (0.8, 0.6, 0)","pn.sn","91.2"],["τ on this plane","pn.t","38.4"],["σ_oct","oct","33.3"],["τ_oct","toct","73.6"]]},
+ {id:"ex2.22",p:262,t:"Hydrostatic and deviatoric parts",m:"xy",v:xy(90,60,30,30),three:1,ans:[["σ_hyd","hyd","60"],["J_2","J2","1800"," MPa²"],["σ_1","o.0","108.5"],["σ_2","o.1","41.5"],["σ_3","o.2","30.0"]]},
+ {id:"pr2.12",p:332,t:"Principal stresses of a triaxial state",m:"six",v:{sx:-30,sy:-40,sz:160,t:60,tyz:120,tzx:60,press:0},pl:[1,2,2],ans:[["I_1","inv.0","90"],["I_2","inv.1","-31600"," MPa²"],["I_3","inv.2","1056000"," MPa³"],["σ_1","o.0","240"],["σ_2","o.1","-40"],["σ_3","o.2","-110"],["l_1","dir.0.0","0.286",""],["m_1","dir.0.1","0.429",""],["n_1","dir.0.2","0.857",""],["τ_max","tmax","175"],["σ_oct","oct","30"],["τ_oct","toct","151.2"],["σ_n on the plane (1, 2, 2)/3","pn.sn","210"],["τ on this plane","pn.t","94.3"]]},
+ {id:"pr2.13a",p:333,t:"Hydrostatic and deviatoric parts",m:"six",v:{sx:-30,sy:-40,sz:160,t:60,tyz:120,tzx:60,press:0},mat:duct(450),ans:[["σ_hyd","hyd","30"],["J_2","J2","34300"," MPa²"],["von Mises stress","vm","320.8"],["X, von Mises","Xvm","1.40",""],["Tresca stress","tr","350"],["X, Tresca","Xtr","1.29",""],["triaxiality T_σ","triax","0.09",""]]},
+ {id:"pr2.13d",p:333,t:"The same state under a pressure of 200 MPa",m:"six",v:{sx:-30,sy:-40,sz:160,t:60,tyz:120,tzx:60,press:200},mat:duct(450),ans:[["σ_hyd","hyd","-170"],["J_2","J2","34300"," MPa²"],["σ_1","o.0","40"],["σ_2","o.1","-240"],["σ_3","o.2","-310"],["von Mises stress","vm","320.8"],["X, von Mises","Xvm","1.40",""],["X, Tresca","Xtr","1.29",""],["triaxiality T_σ","triax","-0.53",""],["τ_max","tmax","175"]]},
+ {id:"dp2.5a",p:351,t:"The hidden shear stress, first point",m:"xy",v:xy(120,80,0),three:1,ans:[["τ_3, the engineer’s value","R","20"],["τ_max","tmax","60"]]},
+ {id:"dp2.5b",p:351,t:"The hidden shear stress, second point",m:"xy",v:xy(120,-80,0),three:1,ans:[["τ_max","tmax","100"]]}]],
+["Chapter 2, yielding and fracture",[
+ {id:"ex2.23",p:270,t:"Yield check of a spacecraft member",m:"xy",v:xy(200,100,30,-50),three:1,mat:duct(500),ans:[["von Mises stress","vm","224.1"],["X, von Mises","Xvm","2.23",""],["Tresca stress","tr","258.3"],["X, Tresca","Xtr","1.94",""]]},
+ {id:"ex2.24a",p:277,t:"A gas pipeline with closed ends",m:"vessel",v:{shape:"cyl",p:8,r:500,tw:12,Mt:0,face:"out"},three:1,mat:duct(415),ans:[["σ_h","sy","333.3"],["σ_L","sx","166.7"],["von Mises stress","vm","288.7"],["X, von Mises","Xvm","1.44",""],["Tresca stress","tr","333.3"],["X, Tresca","Xtr","1.25",""]]},
+ {id:"ex2.24b",p:277,t:"The buried pipeline with hot gas",m:"xy",v:xy(-21,210,0),three:1,mat:duct(415),ans:[["von Mises stress","vm","221.2"],["X, von Mises","Xvm","1.88",""],["Tresca stress","tr","231"],["X, Tresca","Xtr","1.80",""]]},
+ {id:"ex2.25i",n:"Worked Example 2.25, inner surface",p:278,t:"A pipe under pressure and torque",m:"vessel",v:{shape:"cyl",p:20,r:300,tw:10,Mt:1200,face:"in"},three:1,mat:duct(1791),ans:[["τ","t","205.3"],["σ_1","o.0","704.3"],["σ_2","o.1","195.7"],["σ_3","o.2","-20"],["τ_max","tmax","362.1"],["X, Tresca","Xtr","2.47",""],["von Mises stress","vm","644.1"],["X, von Mises","Xvm","2.78",""]]},
+ {id:"ex2.25o",n:"Worked Example 2.25, outer surface",p:278,t:"A pipe under pressure and torque",m:"vessel",v:{shape:"cyl",p:20,r:300,tw:10,Mt:1200,face:"out"},three:1,mat:duct(1791),ans:[["τ_max","tmax","352.1"],["X, Tresca","Xtr","2.54",""],["von Mises stress","vm","629.6"],["X, von Mises","Xvm","2.84",""]]},
+ {id:"ex2.26a",n:"Worked Example 2.26(a) and (b)",p:280,t:"A shaft under axial load and torque",m:"shaft",v:{d:50,Mb:0,P:200,Mt:1.5},mat:duct(260),X:2,open:"diam",ans:[["σ","sx","101.9"],["τ","t","61.1"],["Tresca stress","tr","159.1"],["X, Tresca","Xtr","1.63",""],["von Mises stress","vm","146.9"],["X, von Mises","Xvm","1.77",""],["(b) diameter for X = 2, Tresca","diam.0","54.1"," mm"],["the same, von Mises","diam.1","52.5"," mm"]]},
+ {id:"ex2.26c",p:280,t:"The shaft by load factor design",m:"shaft",v:{d:55.5,Mb:0,P:320,Mt:3.75},mat:duct(260),X:1,open:"diam",ans:[["diameter, Tresca","diam.0","55.5"," mm"],["diameter, von Mises","diam.1","53.4"," mm"]]},
+ {id:"ex2.28",p:286,t:"A cast-iron point under generalised plane stress",m:"xy",v:xy(100,-60,80,40),three:1,mat:brit(214,770),ans:[["X, largest tension","br.Xnt","1.61",""],["X, Coulomb–Mohr","br.Xcm","2.35",""],["X, modified Mohr","br.Xmm","1.61",""]]},
+ {id:"ex2.29a",p:289,t:"A cast iron shaft in torsion",m:"shaft",v:{d:30,Mb:0,P:0,Mt:.5},mat:brit(214,770),ans:[["τ","t","94.31"],["X, Coulomb–Mohr","br.Xcm","2.96",""],["X, largest tension","br.Xnt","2.27",""],["X, modified Mohr","br.Xmm","2.27",""]]},
+ {id:"ex2.29b",p:289,t:"The same shaft with an axial compression",m:"shaft",v:{d:30,Mb:0,P:-100,Mt:.5},mat:brit(214,770),ans:[["σ","sx","-141.5"],["σ_1","s1","47.16"],["σ_3","s2","-188.63"],["X, Coulomb–Mohr","br.Xcm","2.83",""],["X, largest tension","br.Xnt","4.54",""],["X, modified Mohr","br.Xmm","2.83",""]]},
+ {id:"pr2.14",p:333,t:"Yielding under three principal stresses",m:"three",v:pr(250,100,-50),mat:duct(350),ans:[["Tresca stress","tr","300"],["X, Tresca","Xtr","1.17",""],["von Mises stress","vm","259.8"],["X, von Mises","Xvm","1.35",""]]},
+ {id:"pr2.15",p:333,t:"Shear yielding of a shaft",m:"xy",v:xy(0,0,0),mat:duct(350),open:"limit",ans:[["τ at yield, Tresca","lim.tr","175"],["τ at yield, von Mises","lim.vm","202.1"]]},
+ {id:"pr2.16",p:333,t:"A spherical pressure vessel",m:"vessel",v:{shape:"sphere",p:2,r:500,tw:10,Mt:0,face:"out"},three:1,mat:duct(250),ans:[["σ_1 = σ_2","s1","50"],["X, von Mises","Xvm","5.0",""],["X, Tresca","Xtr","5.0",""]]},
+ {id:"pr2.17",p:333,t:"Grey cast iron in tension and compression",m:"xy",v:xy(100,-200,0),mat:brit(150,500,"both"),ans:[["X, largest tension","br.Xnt","1.5",""],["X, Coulomb–Mohr","br.Xcm","0.94",""]]},
+ {id:"dp2.2a",p:350,t:"Equal biaxial tension, state A",m:"three",v:pr(250,250,0),ans:[["von Mises stress","vm","250"],["σ_hyd","hyd","166.7"],["triaxiality T_σ","triax","0.67",""]]},
+ {id:"dp2.2b",p:350,t:"Tension and compression, state B",m:"three",v:pr(250,0,-250),ans:[["von Mises stress","vm","433"],["σ_hyd","hyd","0"],["triaxiality T_σ","triax","0",""]]},
+ {id:"dp2.3",p:350,t:"A state that yields by Tresca and not by von Mises",m:"xy",v:xy(50,0,45),mat:duct(100),note:"Here σ_YS is set to 100 MPa.",ans:[["Tresca stress","tr","103"],["von Mises stress","vm","93"],["σ_1","s1","76.5"],["σ_2","s2","-26.5"]]}]],
+["Chapter 2, yielding or cleavage",[
+ {id:"fig2.45a",p:294,t:"Tension at room temperature",m:"three",v:pr(100,0,0),mat:clv(100,160),note:"The yield strength at room temperature is set to 100 MPa.",ans:[["τ_max","tmax","50"],["load factor to yield","Xtr","1.0",""],["load factor to cleave","Xcl","1.6",""]]},
+ {id:"fig2.45b",p:294,t:"Tension, very cold",m:"three",v:pr(160,0,0),mat:clv(200,160),note:"The yield strength at room temperature is set to 100 MPa. The cold doubles it.",ans:[["τ_max","tmax","80"],["load factor to cleave","Xcl","1.0",""]]},
+ {id:"fig2.45c",p:294,t:"Beneath a notch root, room temperature",m:"three",v:pr(160,80,80),mat:clv(100,160),note:"The yield strength at room temperature is set to 100 MPa.",ans:[["τ_max","tmax","40"],["load factor to cleave","Xcl","1.0",""],["constraint factor σ_1/σ̄ (Chapter 5)","constr","2",""]]}]],
+["Strain and strain gauges",[
+ {id:"ex1.7",p:58,t:"Stresses from measured strains",m:"strain",v:{ex:4000,ey:1000,g:0,E:200,nu:.33,through:"free"},ans:[["σ_1","s1","972"],["σ_2","s2","521"]]},
+ {id:"ex2.30",p:306,t:"Principal strains of a displacement field",m:"strain",v:{ex:1000,ey:1000,g:4000,E:200,nu:.3,through:"thick"},view:"strain",three:1,note:"The book asks for the strains alone. The values of E and ν are assumed here.",ans:[["ε_1","e.o.0","3000"," µε"],["its direction","e.th1","45","°"],["ε_2, along z","e.o.1","0"," µε"],["ε_3","e.o.2","-1000"," µε"],["γ_max","e.gabs","4000"," µε"]]},
+ {id:"ex2.31",p:314,t:"Principal strains from a rectangular rosette",m:"gauge",v:{type:45,ea:-500,eb:3000,ec:3500,E:70,nu:.33},view:"strain",ans:[["ε_y","e.ey","3500"," µε"],["γ_xy","e.g","3000"," µε"],["ε_1","e.e1","4000"," µε"],["ε_2","e.e2","-1000"," µε"],["direction of ε_1","e.th1","71.6","°"],["largest γ in the plane","e.gmax","5000"," µε"],["ε_z","e.ez","-1480"," µε",5],["largest γ of all","e.gabs","5480"," µε",5]]},
+ {id:"ex2.32",p:316,t:"Principal stresses from a delta rosette",m:"gauge",v:{type:60,ea:800,eb:700,ec:-100,E:70,nu:.33},three:1,ans:[["ε_y","e.ey","133.3"," µε"],["γ_xy","e.g","923.8"," µε"],["ε_1","e.e1","1036"," µε"],["ε_2","e.e2","-103"," µε"],["direction of ε_1","e.th1","27.1","°"],["σ_1","s1","78.7"],["σ_2","s2","18.8"],["τ_max","tmax","39.4"]]},
+ {id:"ex2.33",p:316,t:"From rosette readings to a safety factor",m:"gauge",v:{type:45,ea:1200,eb:900,ec:-800,E:200,nu:.3},mat:duct(550),ans:[["ε_1","e.e1","1421"," µε"],["ε_2","e.e2","-1021"," µε"],["direction of ε_1","e.th1","17.5","°"],["σ_1","s1","245.0","",.11],["in-plane σ_2","s2","-130.7"],["τ_max","tmax","187.9","",.11],["X, von Mises","Xvm","1.67",""],["X, Tresca","Xtr","1.46",""]]},
+ {id:"pr2.19",p:334,t:"Stresses from a delta rosette",m:"gauge",v:{type:60,ea:1260,eb:810,ec:-1140,E:70,nu:.33},ans:[["ε_y","e.ey","-640"," µε"],["γ_xy","e.g","2252"," µε"],["ε_1","e.e1","1783"," µε"],["ε_2","e.e2","-1163"," µε"],["direction of ε_1","e.th1","24.9","°"],["ε_z","e.ez","-305"," µε"],["largest γ","e.gmax","2946"," µε"],["σ_1","s1","109.9"],["in-plane σ_2","s2","-45.1"],["τ_max","tmax","77.5"]]},
+ {id:"pr2.19f",p:334,t:"From stresses to gauge readings",m:"xy",v:xy(100,-30,40),open:"gauges",gz:{type:60,E:70,nu:.33},ans:[["gauge a","read.0","1570"," µε"],["gauge b","read.1","376"," µε"],["gauge c","read.2","-941"," µε"]]},
+ {id:"pr2.20",p:334,t:"A gauge check on a buried gas pipeline",m:"gauge",v:{type:45,ea:-144,eb:474,ec:935,E:200,nu:.3},three:1,mat:duct(415),ans:[["γ_xy","e.g","157"," µε"],["ε_1","e.e1","940.7"," µε"],["ε_2","e.e2","-149.7"," µε"],["direction of ε_2","e.th2","-4.1","°"],["radial strain","e.ez","-339"," µε"],["σ_x, axial","sx","30.0"],["σ_y, hoop","sy","196.0"],["τ_xy","t","12.1"],["σ_1","s1","196.9"],["σ_2","s2","29.1"],["X, Tresca","Xtr","2.11",""],["X, von Mises","Xvm","2.25",""]]}]],
+["Chapter 6, the tip of a crack",[
+ {id:"ex6.11a",p:694,t:"The plastic-zone radius in a strong steel",m:"crack",v:{K:55.5,rc:.25,ac:0,plate:"thin",nu:.3},three:1,mat:duct(1400),note:"At the distance r_y = 0.25 mm the elastic stress ahead of the crack has fallen to the yield strength.",ans:[["X, von Mises","Xvm","1.00",""],["σ_1 = σ_2 = σ_YS","s1","1400","",1]]},
+ {id:"ex6.11b",p:694,t:"The plastic-zone radius in a soft steel",m:"crack",v:{K:55.5,rc:3.3,ac:0,plate:"thin",nu:.3},three:1,mat:duct(385),note:"At the distance r_y = 3.3 mm the elastic stress ahead of the crack has fallen to the yield strength.",ans:[["X, von Mises","Xvm","1.00",""],["σ_1 = σ_2 = σ_YS","s1","385","",1]]}]]
+];
+{const N=[[/^A(\d+)$/,"Appendix A, Problem $1"],[/^ex(\d.*?)([a-e]?)$/,"Worked Example $1($2)"],[/^pr(\d)\.(\d+)([a-f]?)$/,"Chapter $1, Problem $2($3)"],[/^dp(\d)\.(\d)([ab]?)$/,"Chapter $1, Design Problem $2"],[/^fig(.*?)([a-e])$/,"Figure $1($2)"]];
+BOOK.forEach(g=>g[1].forEach(b=>{if(!b.n)for(const [r,s] of N)if(r.test(b.id)){b.n=b.id.replace(r,s).replace("()","");break;}}));}
+/* ---------- 3. The page ---------- */
+const $=id=>document.getElementById(id),all=q=>[...document.querySelectorAll(q)],num=id=>{const x=parseFloat($(id).value);return isFinite(x)?x:0;};
+const f=(x,d=2)=>{if(x==null||Number.isNaN(x))return "–";if(!isFinite(x))return "no limit";
+  let s=(Math.abs(x)<0.5*10**-d?0:x).toFixed(d);if(s.includes("."))s=s.replace(/\.?0+$/,"");
+  let [a,b]=s.replace("-","−").split(".");if(a.replace("−","").length>4)a=a.replace(/\d(?=(\d{3})+$)/g,"$&\u202f");return a+(b?"."+b:"");};
+const fr=(x,d=2)=>f(Math.abs(x)>=1000?Math.round(x):x,d);                    // strains of 1000 and more: whole microstrains
+const par=(x,d=2)=>f(x,d).startsWith("−")?"("+f(x,d)+")":f(x,d);             // a negative number inside a formula
+const plus=(x,d=2)=>(f(x,d).startsWith("−")?" − ":" + ")+f(Math.abs(x),d);
+const sub=s=>s.replace(/_(σ|[A-Za-z0-9′]+)/g,"<sub>$1</sub>");
+const mp=(x,d=2)=>f(x,d)+" MPa",dirs=d=>"("+d.map(x=>f(x,3)).join(", ")+")";
+const way=a=>a==null?"every plane":Math.abs(a)<0.005?"the x-face itself":f(Math.abs(a))+"° "+(a>0?"counter-clockwise":"clockwise")+" from x";
+const on=a=>a==null?"every plane":Math.abs(a)<0.005?"the x-face itself":"the plane at "+way(a);
+const MODE={
+ xy:{f:[["sx","σ_x","MPa",95],["sy","σ_y","MPa",25],["t","τ_xy","MPa",20],["sz","σ_z","MPa",0]],
+  h:"A positive τ_xy acts on the +x face in the +y direction. It turns the element counter-clockwise, and X is then plotted below the axis. At a free surface σ_z is 0."},
+ back:{f:[["th0","θ of the plane","degrees",30],["sp","σ_x′ on it","MPa",25],["tp","τ_x′y′ on it","MPa",-65],["known","Known as well",null,"sx",[["sx","the stress σ_x"],["ratio","the ratio σ_x : σ_y"]]],["sxk","σ_x","MPa",80,"sx"],["ra","σ_x, in parts","",25,"ratio"],["rb","σ_y, in parts","",5,"ratio"]],
+  h:"The two transformation equations then give the two stresses that are not known."},
+ cr:{f:[["C","Centre C","MPa",25],["R","Radius R","MPa",45],["phi","Angle of CX","degrees",0]],
+  h:"The centre and the radius alone do not fix the state. Change the angle of the radius CX, counter-clockwise from the σ-axis, to see other states with the same circle."},
+ sum:{f:[["sx","σ_x, first","MPa",-50],["sx2","σ_x, second","MPa",0],["sy","σ_y, first","MPa",-50],["sy2","σ_y, second","MPa",0],["t","τ_xy, first","MPa",0],["t2","τ_xy, second","MPa",75]],
+  h:"Stresses at one point add component by component. Principal stresses do not add in this way."},
+ gauge:{f:[["type","Gauges a, b and c at",null,45,[[45,"0°, 45° and 90° (rectangular)"],[60,"0°, 60° and 120° (delta)"]]],["ea","ε_a","µε",800],["eb","ε_b","µε",500],["ec","ε_c","µε",-200],["E","E","GPa",70],["nu","ν","",.33]],
+  h:"Gauge a lies along x. The surface is free, so σ_z is 0."},
+ strain:{f:[["ex","ε_x","µε",4000],["ey","ε_y","µε",1000],["g","γ_xy","µε",0],["E","E","GPa",200],["nu","ν","",.33],["through","Through the thickness",null,"free",[["free","free surface, σ_z = 0"],["thick","no strain, ε_z = 0"]]]],
+  h:"γ_xy is the engineering shear strain. A free surface is in plane stress, and the inside of a thick plate is close to plane strain."},
+ vessel:{f:[["shape","Shape",null,"cyl",[["cyl","cylinder with closed ends"],["sphere","sphere"]]],["p","Pressure p","MPa",8],["r","Radius r","mm",500],["tw","Wall t_w","mm",12],["Mt","Torque M_t","kN·m",0,"cyl"],["face","Surface",null,"out",[["out","outer, σ_r = 0"],["in","inner, σ_r = −p"]]]],
+  h:"x runs along the axis (σ_L), y round the wall (σ_h) and z through it (σ_r). The formulas hold for a thin wall, with r/t_w of about 10 or more."},
+ shaft:{f:[["d","Diameter d","mm",50],["Mb","Bending M_b","kN·m",0],["P","Axial force P","kN",200],["Mt","Torque M_t","kN·m",1.5]],
+  h:"The point lies on the surface, where the bending moment pulls. x runs along the axis."},
+ crack:{f:[["K","K_I","MPa√m",55.5],["rc","Distance r","mm",.25],["ac","Angle θ","degrees",45],["nu","ν","",.3],["plate","Plate",null,"thin",[["thin","thin, plane stress"],["thick","thick, plane strain"]]]],
+  h:"The point lies at the distance r from the tip and at the angle θ from the line of the crack. x runs along the crack. The elastic field holds only outside the plastic zone."},
+ six:{f:[["sx","σ_x","MPa",30],["sy","σ_y","MPa",20],["sz","σ_z","MPa",-20],["t","τ_xy","MPa",60],["tyz","τ_yz","MPa",40],["tzx","τ_zx","MPa",20],["press","Pressure","MPa",0]],
+  h:"The pressure is subtracted from the three normal stresses."},
+ three:{f:[["s1","First","MPa",120],["s2","Second","MPa",40],["s3","Third","MPa",-60],["press","Pressure","MPa",0]],
+  h:"Enter them in any order. The axes 1, 2 and 3 of the cube are the directions in the order entered. The pressure is subtracted from all three."}
+};
+let mode="xy",th=0,view="stress",rings=1,solid="flat",book=null,S={},cam={az:35,el:22};
+
+function buildFields(vals){
+  $("fields").innerHTML=MODE[mode].f.map(([k,l,u,d,o])=>{const v=vals&&vals[k]!==undefined?vals[k]:d;
+    if(Array.isArray(o))return `<label class="wide">${sub(l)} <select data-v="${k}">${o.map(([a,b])=>`<option value="${a}"${String(a)===String(v)?" selected":""}>${b.replace(/_/g,"")}</option>`).join("")}</select></label>`;
+    return `<label${o?` data-if="${o}"`:""}>${sub(l)}${u?` <span class="u">${u}</span>`:""}<input type="number" step="any" data-v="${k}" value="${v}"></label>`;}).join("");
+  $("hint").innerHTML=sub(MODE[mode].h);
+}
+function readFields(){const v={};all("#fields [data-v]").forEach(e=>{const k=e.dataset.v;v[k]=e.tagName==="SELECT"?(isNaN(e.value)?e.value:+e.value):(parseFloat(e.value)||0);});
+  all("#fields [data-if]").forEach(l=>{l.hidden=![v.known,v.shape].includes(l.dataset.if);});return v;}
+function material(){const k=$("kind").value,p=i=>num(i)>0?num(i):null;
+  if(k==="ductile"&&p("YS"))return {YS:p("YS")};if(k==="cleave"&&p("YS")&&p("cl"))return {YS:p("YS"),cl:p("cl")};
+  return k==="brittle"&&p("UTS")&&p("UCS")?{UTS:p("UTS"),UCS:p("UCS"),fit:$("fit").value,thc:num("thc")}:null;}
+
+function solveAll(){
+  const v=readFields();S=stateOf(mode,v);S.v=v;
+  Object.assign(S,turned(S.sx,S.sy,S.t,th));S.th2m=S.th1==null?null:S.th1+90;
+  S.torig=S.sx*S.sy>0?Math.sqrt(S.sx*S.sy):null;
+  S.n=S.D3?unit([num("pl"),num("pm"),num("pn")]):S.tmax>1e-9?shearPlane():null;S.pn=S.n?onPlane(S.T,S.n):null;
+  const M=S.mat=material(),div=(a,b)=>b>1e-9?a/b:Infinity;
+  S.lim=M&&M.YS?shearLimit(S.sx,S.sy,S.sz,M.YS):null;
+  if(M&&M.YS){S.Xvm=div(M.YS,S.vm);S.Xtr=div(M.YS,S.tr);}
+  if(M&&M.cl)S.Xcl=div(M.cl,S.o[0]);
+  if(M&&M.UTS)S.br=brittle(S.o,M.UTS,M.UCS,M.fit,M.thc);
+  S.find=$("target").value===""||S.D3?null:anglesFor(S.sx,S.sy,S.t,num("target"));
+  const e=num("gE")>0?stressToStrain(S.sx,S.sy,S.sz,S.t,num("gE"),num("gnu")):null;
+  S.read=e?(+$("gtype").value===45?[0,45,90]:[0,60,120]).map(a=>gaugeAt(e,a)):null;
+  S.diam=mode==="shaft"&&M&&M.YS&&num("X")>0?diameterFor(v,M.YS,num("X")):null;
+  if(S.e)S.et={n:gaugeAt(S.e,th),g:-(S.e.ex-S.e.ey)*Math.sin(2*th*DEG)+S.e.g*Math.cos(2*th*DEG)};
+}
+
+const eyeOf=(az=cam.az)=>[Math.cos(cam.el*DEG)*Math.cos(az*DEG),Math.cos(cam.el*DEG)*Math.sin(az*DEG),Math.sin(cam.el*DEG)];
+function shearPlane(){                                                      // of the two planes of the largest shear, the one whose normal points up and to the reader
+  return [1,-1].map(s=>unit(S.dir[0].map((x,i)=>x+s*S.dir[2][i]))).map(n=>dot(n,eyeOf())<0?n.map(x=>-x):n).sort((a,b)=>b[2]-a[2])[0];
+}
+function aim(){                                                             // look at the principal cube so that three faces show
+  cam={az:35,el:22};if(solid!=="pri"||!S.dir)return;const least=a=>Math.min(...S.dir.map(d=>Math.abs(dot(d,eyeOf(a)))));
+  cam.az=[35,55,15,75,-5,95,-25].sort((a,b)=>Math.min(least(b),.3)-Math.min(least(a),.3))[0];
+}
+
+/* ---------- drawing: text with subscripts, arrows, and labels that keep clear of each other ---------- */
+const T=(x,y,s,a="start",c="",cl="")=>{let up=0;const h=s.split(/(_[A-Za-z0-9′]+)/).map(p=>{if(p[0]==="_"){up=4;return `<tspan dy="4" font-size="72%">${p.slice(1)}</tspan>`;}
+    const r=p?`<tspan dy="${-up}">${p}</tspan>`:"";if(p)up=0;return r;}).join("");
+  return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${a}"${c?` style="fill:var(--${c})"`:""}${cl?` class="${cl}"`:""}>${h}</text>`;};
+const pen=document.createElement("canvas").getContext("2d");
+const wide=(s,px=16)=>s.split(/(_[A-Za-z0-9′]+)/).reduce((w,p)=>{const b=p[0]==="_";pen.font=`${b?px*.72:px}px "STIX Two Text",Georgia,serif`;return w+pen.measureText(b?p.slice(1):p).width;},0);
+function labels(W,H){                                                        // each label takes the free place it likes best
+  const B=[],hit=(b,min=0)=>{let s=0;for(const o of B){if(o[4]<min)continue;const w=Math.min(b[2],o[2])-Math.max(b[0],o[0]);if(w<=0)continue;const h=Math.min(b[3],o[3])-Math.max(b[1],o[1]);if(h>0)s+=w*h*o[4];}return s;};
+  return {hit,
+    box:(a,b,c,d,w=1)=>{B.push([a,b,c,d,w]);},
+    line(x1,y1,x2,y2,w=1){const n=Math.max(1,Math.ceil(Math.hypot(x2-x1,y2-y1)/7));for(let i=0;i<=n;i++){const x=x1+(x2-x1)*i/n,y=y1+(y2-y1)*i/n;B.push([x-3,y-3,x+3,y+3,w]);}},
+    ring(x0,y0,r,w=1){const n=Math.min(260,Math.max(12,Math.ceil(r)));for(let i=0;i<n;i++){const a=2*Math.PI*i/n,x=x0+r*Math.cos(a),y=y0+r*Math.sin(a);if(x>0&&x<W&&y>0&&y<H)B.push([x-2.5,y-2.5,x+2.5,y+2.5,w]);}},
+    put(x,y,s,col,places,opt){const w=wide(s);let best=null;
+      places.forEach(([dx,dy,a],i)=>{const X=x+dx,Y=y+dy,l=a==="start"?X:a==="end"?X-w:X-w/2,b=[l-3,Y-14,l+w+3,Y+6,7];
+        const out=Math.max(0,3-b[0])+Math.max(0,b[2]-W+3)+Math.max(0,3-b[1])+Math.max(0,b[3]-H+3),c=hit(b)+out*400+i*18;if(!best||c<best.c)best={c,X,Y,a,b};});
+      if(opt&&hit(best.b,7)>30)return "";B.push(best.b);return T(best.X,best.Y,s,best.a,col);}};
+}
+const AROUND=[[13,5,"start",1,0],[-13,5,"end",-1,0],[0,-12,"middle",0,-1],[0,24,"middle",0,1],[10,-9,"start",.7,-.7],[-10,-9,"end",-.7,-.7],[10,20,"start",.7,.7],[-10,20,"end",-.7,.7]];
+const outward=(ux,uy)=>[...AROUND].sort((a,b)=>(b[3]*ux+b[4]*uy)-(a[3]*ux+a[4]*uy));
+const niceStep=(span,n)=>{const r=span/n,p=10**Math.floor(Math.log10(r)),q=r/p;return p*(q<1.5?1:q<3.5?2:q<7.5?5:10);};
+function arrow(x1,y1,x2,y2,col,w=2.4){const a=Math.atan2(y2-y1,x2-x1),L=Math.hypot(x2-x1,y2-y1);if(L<3)return "";const s=Math.min(10,L*.6),p=d=>`${(x2-s*Math.cos(a+d)).toFixed(1)},${(y2-s*Math.sin(a+d)).toFixed(1)}`;
+  return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${(x2-s*.7*Math.cos(a)).toFixed(1)}" y2="${(y2-s*.7*Math.sin(a)).toFixed(1)}" stroke="var(--${col})" stroke-width="${w}"/><path d="M${x2.toFixed(1)},${y2.toFixed(1)}L${p(.42)}L${p(-.42)}z" fill="var(--${col})"/>`;}
+let geo=null;
+function drawCircle(){
+  const svg=$("svg"),W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  const st=view==="strain"&&!!S.e,D3=S.D3,three=D3||rings===3,L=labels(W,H),v=st?fr:f,tiny=W<480;
+  const m=st?{C:S.e.C,R:S.e.R,x:S.e.ex,y:S.e.ey,t:S.e.g/2,z:S.e.ez,o:S.e.o,q:S.et.n,qt:S.et.g/2}:{C:S.C,R:S.R,x:S.sx,y:S.sy,t:S.t,z:S.sz,o:S.o,q:S.sn,qt:S.tn};
+  const sy=st?"ε":"σ",s1=m.C+m.R,s2=m.C-m.R,ends=three?m.o:[s1,s2],Rm=three?(m.o[0]-m.o[2])/2:m.R,M=st?null:S.mat;
+  let lo=Math.min(...ends),hi=Math.max(...ends);
+  if(!(Rm>1e-9)||(lo<=5*Rm&&hi>=-5*Rm)){lo=Math.min(lo,0);hi=Math.max(hi,0);}
+  if(hi-lo<1e-9){hi+=M?M.YS||M.UTS||1:1;lo-=M?M.YS||M.UTS||1:1;}
+  let ty=Math.max(Rm,(hi-lo)*.24),note="";
+  if(M&&M.YS){if(M.YS/2<=2.7*Math.max(Rm,(hi-lo)*.3))ty=Math.max(ty,M.YS/2*1.03);else note=" The yield limit, τ = σ_YS/2, lies outside the picture.";}
+  if(S.br&&!st&&S.br.tcm<=2.4*Math.max(Rm,1e-9))ty=Math.max(ty,S.br.tcm*1.04);
+  const cut=M?M.UTS||M.cl:null;if(cut&&cut<=hi+2.4*(hi-lo))hi=Math.max(hi,cut*1.04);
+  const room=(x,e)=>tiny?0:Math.abs(x-e)<1e-9?wide(`${sy}_1 = ${v(e)}`)+16:0,mg={l:Math.max(tiny?22:40,room(lo,Math.min(...ends))),r:Math.max(tiny?34:52,room(hi,Math.max(...ends))+20),t:three?50:34,b:26},k=Math.min((W-mg.l-mg.r)/(hi-lo),(H-mg.t-mg.b)/(2*ty));
+  const ox=mg.l+((W-mg.l-mg.r)-k*(hi-lo))/2-k*lo,oy=mg.t+(H-mg.t-mg.b)/2,px=s=>ox+k*s,py=t=>oy-k*t;
+  const ax=px(0)>12&&px(0)<W-12?px(0):16;geo={cx:px(m.C),cy:oy,al:Math.atan2(-m.t,(m.x-m.y)/2),px,py,k};
+  const c=(a,b,col,dash,w=2)=>{const r=Math.abs(a-b)/2*k,x=px((a+b)/2);if(r<.5)return "";L.ring(x,oy,r);return `<circle cx="${x.toFixed(2)}" cy="${oy.toFixed(2)}" r="${r.toFixed(2)}" fill="none" stroke="var(--${col})" stroke-width="${w}"${dash?` stroke-dasharray="${dash}"`:""}/>`;};
+  const dotp=(x,y,col,r=5)=>{L.box(px(x)-r-1,py(y)-r-1,px(x)+r+1,py(y)+r+1,7);return `<circle cx="${px(x).toFixed(1)}" cy="${py(y).toFixed(1)}" r="${r}" fill="var(--${col})"/>`;};
+  const line=(x1,y1,x2,y2,col,w=1.3,d="")=>{L.line(x1,y1,x2,y2);return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="var(--${col})" stroke-width="${w}"${d?` stroke-dasharray="${d}"`:""}/>`;};
+  let g="",t="";
+  if(three){const [a,b,d]=m.o,ring=(p,q)=>{const R=Math.abs(p-q)/2*k,x=px((p+q)/2);return `M${x-R},${oy}a${R},${R} 0 1 1 ${2*R},0a${R},${R} 0 1 1 ${-2*R},0`;};
+    if(a-b>1e-9&&b-d>1e-9)g+=`<path d="${ring(a,d)}${ring(a,b)}${ring(b,d)}" fill="var(--blue)" fill-opacity=".1" fill-rule="evenodd"/>`;}
+  else if(m.R)g+=`<circle cx="${px(m.C)}" cy="${oy}" r="${m.R*k}" fill="var(--blue)" fill-opacity=".07"/>`;
+  g+=arrow(5,oy,W-5,oy,"quiet",1.2)+arrow(ax,H-5,ax,5,"quiet",1.2);L.line(5,oy,W-5,oy);L.line(ax,H-5,ax,5);
+  L.box(W-20,oy-24,W,oy-4,7);t+=T(W-8,oy-9,sy,"end");
+  t+=L.put(ax,20,D3?"τ":st?"γ/2 (clockwise +)":"τ (clockwise +)","",[[9,0,"start"],[-9,0,"end"]]);
+  if(M&&M.YS){const y=py(M.YS/2);if(y>3){g+=line(6,y,W-6,y,"red",2,"9 5")+line(6,py(-M.YS/2),W-6,py(-M.YS/2),"red",2,"9 5");t+=L.put(W-8,y,"τ = σ_YS/2","red",[[0,-8,"end"],[0,20,"end"],[16-W,-8,"start"],[16-W,20,"start"]]);}}
+  if(S.br&&!st){const b=S.br,u=M.UTS,xl=(6-ox)/k,tu=b.tcm-b.mu*u;
+    for(const s of [1,-1])g+=line(6,py(s*(b.tcm-b.mu*xl)),px(u),py(s*tu),"red",2,"9 5");}
+  if(cut&&px(cut)<W){const top=S.br?S.br.tcm-S.br.mu*cut:(H/k),col=S.br?"red":"teal";g+=line(px(cut),Math.max(4,py(top)),px(cut),Math.min(H-4,py(-top)),col,2.2,S.br?"9 5":"");
+    const yb=Math.min(H-14,py(-top)+20);
+    t+=L.put(px(cut),yb,S.br?"σ_UTS":"σ_cl",col,yb<H-14?[[0,0,"middle"],[-8,0,"end"],[8,0,"start"]]:[[-8,0,"end"],[8,0,"start"],[-8,24-H,"end"],[8,24-H,"start"]]);}
+  if(D3){const [a,b,d]=m.o;g+=c(b,d,"orange","9 4 2 4")+c(a,b,"red","7 5")+c(a,d,"blue","",2.4);}
+  else{if(three)g+=c(s1,m.z,"orange","9 4 2 4")+c(s2,m.z,"orange","9 4 2 4");g+=c(s1,s2,"blue","",2.4);}
+  if(three&&Rm>1e-9){const x=px((m.o[0]+m.o[2])/2);g+=line(x,oy,x,py(Rm),"ink",1.2);t+=L.put(x,py(Rm),(st?"γ_max/2 = ":"τ_max = ")+v(Rm),"",[[0,-8,"middle"],[8,-8,"start"],[-8,-8,"end"],[7,20,"start"],[-7,20,"end"]]);}
+  if(!D3){
+    const RR=m.R*k;
+    if(m.R){
+      if(!three){g+=dotp(m.C,m.R,"ink",3);t+=L.put(px(m.C),py(m.R),(st?"γ/2 = ":"τ_3 = ")+v(m.R),"",[[0,-9,"middle"],[0,21,"middle"]]);}
+      g+=line(px(m.x),py(-m.t),px(m.y),py(m.t),"blue",1.6,"5 4")+line(px(m.C),oy,px(m.q),py(-m.qt),"purple",2.2);
+      g+=dotp(m.C,0,"ink",3.5)+dotp(m.x,-m.t,"blue")+dotp(m.y,m.t,"blue")+dotp(s1,0,"teal")+dotp(s2,0,"teal");if(three)g+=dotp(m.z,0,"orange");
+      const go=(x,y)=>{const dx=px(x)-geo.cx,dy=py(y)-oy,n=Math.hypot(dx,dy)||1;return outward(dx/n,dy/n);};
+      if(Math.abs(th)>1e-9){g+=dotp(m.q,-m.qt,"purple");}
+      t+=L.put(px(m.x),py(-m.t),"X","blue",go(m.x,-m.t))+L.put(px(m.y),py(m.t),"Y","blue",go(m.y,m.t));
+      if(Math.abs(th)>1e-9)t+=L.put(px(m.q),py(-m.qt),"X′","purple",go(m.q,-m.qt));
+      const R1=[[10,-10,"start"],[10,22,"start"],[-10,-10,"end"],[-10,22,"end"],[10,-28,"start"],[10,40,"start"]],R2=[[-10,-10,"end"],[-10,22,"end"],[10,-10,"start"],[10,22,"start"],[-10,-28,"end"],[-10,40,"end"]];
+      t+=L.put(px(s1),oy,`${sy}_1 = ${v(s1)}`,"teal",R1)+L.put(px(s2),oy,`${sy}_2 = ${v(s2)}`,"teal",R2);
+      if(three)t+=L.put(px(m.z),oy,Math.abs(m.z-s1)<1e-9||Math.abs(m.z-s2)<1e-9?"":`${sy}_z = ${v(m.z)}`,"orange",m.z<=m.C?R2:R1);
+      t+=L.put(px(m.C),oy,"C","",[[0,24,"middle"],[0,-10,"middle"],[-9,22,"end"],[9,22,"start"]]);
+      const arc=(rad,d,col,lab)=>{if(Math.abs(d)<.05)return;const P=a=>[geo.cx+rad*Math.cos(a),oy-rad*Math.sin(a)],[x0,y0]=P(geo.al),[x1,y1]=P(geo.al+d);
+        g+=`<path d="M${x0.toFixed(1)},${y0.toFixed(1)}A${rad},${rad} 0 ${Math.abs(d)>Math.PI?1:0} ${d>0?0:1} ${x1.toFixed(1)},${y1.toFixed(1)}" fill="none" stroke="var(--${col})" stroke-width="2"/>`;
+        t+=L.put(geo.cx,oy,lab,col,[.5,.35,.65,.2,.8].map(u=>{const a=geo.al+d*u;return [(rad+15)*Math.cos(a),-(rad+15)*Math.sin(a)+5,"middle"];}),1);};
+      if(RR>44){arc(RR*.3,((2*S.th1*DEG-0+(st&&S.e.th1!=null?2*(S.e.th1-S.th1)*DEG:0)+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI,"teal","2θ_p");arc(RR*.58,2*th*DEG,"purple","2θ");}
+      g+=`<circle data-h="x" cx="${px(m.q).toFixed(1)}" cy="${py(-m.qt).toFixed(1)}" r="24" fill="transparent" style="touch-action:none;cursor:grab"/>`;
+    }else{g+=dotp(m.C,0,"blue");if(three&&Math.abs(m.z-m.C)>1e-9){g+=dotp(m.z,0,"orange");t+=L.put(px(m.z),oy,`${sy}_z = ${v(m.z)}`,"orange",[[-10,-10,"end"],[10,-10,"start"],[-10,22,"end"],[10,22,"start"]]);}
+      t+=L.put(px(m.C),oy,`X, Y and C at ${v(m.C)}`,"blue",[[10,-12,"start"],[-10,-12,"end"],[0,26,"middle"]]);}
+  }else{
+    const same=(a,b)=>Math.abs(a-b)<1e-6*Math.max(1,Math.abs(a)),[a,b,d]=m.o,P=[];
+    if(same(a,d))P.push([a,"σ_1 = σ_2 = σ_3"]);else if(same(a,b))P.push([a,"σ_1 = σ_2"],[d,"σ_3"]);else if(same(b,d))P.push([a,"σ_1"],[d,"σ_2 = σ_3"]);else P.push([a,"σ_1"],[d,"σ_3"],[b,"σ_2"]);
+    P.forEach(([x])=>{g+=dotp(x,0,"teal");});if(S.pn){g+=dotp(S.pn.sn,S.pn.t,"purple",6);L.box(px(S.pn.sn)-9,py(S.pn.t)-9,px(S.pn.sn)+9,py(S.pn.t)+9,7);}
+    P.forEach(([x,n],i)=>{t+=L.put(px(x),oy,`${n} = ${f(x)}`,"teal",i===0?[[10,-10,"start"],[10,22,"start"],[-10,22,"end"],[-10,-10,"end"],[-10,40,"end"]]:i===1?[[-10,-10,"end"],[-10,22,"end"],[10,22,"start"],[10,-10,"start"],[10,40,"start"]]:[[10,22,"start"],[-10,22,"end"],[10,-10,"start"],[-10,-10,"end"],[10,40,"start"],[-10,40,"end"]]);});
+    if(S.pn){const s=S.pn.sn>=(a+d)/2?1:-1;t+=L.put(px(S.pn.sn),py(S.pn.t),tiny?"N":`N (${f(S.pn.sn)}, ${f(S.pn.t)})`,"purple",[[s*12,-6,s>0?"start":"end"],[-s*12,18,s>0?"end":"start"],[s*12,18,s>0?"start":"end"],[-s*12,-6,s>0?"end":"start"],[0,-14,"middle"],[0,26,"middle"]]);
+      g+=`<circle data-h="n" cx="${px(S.pn.sn).toFixed(1)}" cy="${py(S.pn.t).toFixed(1)}" r="24" fill="transparent" style="touch-action:none;cursor:grab"/>`;}
+  }
+  const h=niceStep((W-mg.l-mg.r)/k,tiny?4:7),tick=(x,y,s,a)=>{const w=wide(s,13),l=a==="middle"?x-w/2:x-w;return l<2||l+w>W-26||y>H-2||y<26||L.hit([l-2,y-11,l+w+2,y+3])>12?"":T(x,y,s,a,"","tick");};
+  for(let i=Math.ceil((8-ox)/k/h);i*h*k+ox<W-14;i++){if(!i)continue;const x=px(i*h);g+=`<line x1="${x}" x2="${x}" y1="${oy-3}" y2="${oy+3}" stroke="var(--quiet)"/>`;t=tick(x,oy+17,f(i*h),"middle")+t;}
+  for(let i=Math.ceil(-(H-oy-8)/k/h);oy-i*h*k>18;i++){if(!i)continue;const y=py(i*h);g+=`<line x1="${ax-3}" x2="${ax+3}" y1="${y}" y2="${y}" stroke="var(--quiet)"/>`;if(ax>36)t=tick(ax-7,y+4,f(i*h),"end")+t;}
+  svg.innerHTML=g.replace(/<circle data-h.*?\/>/,"")+t+(g.match(/<circle data-h.*?\/>/)||[""])[0];
+  const sw=(col,d,x)=>`<i><span class="sw" style="border-color:var(--${col});border-top-style:${d}"></span>${x}</i>`;
+  $("key").innerHTML=sub((D3?[sw("blue","solid","σ_1 and σ_3"),sw("red","dashed","σ_1 and σ_2"),sw("orange","dotted","σ_2 and σ_3")].join("; ")+". Every plane through the point plots in the shaded region. Stresses in MPa."
+    :(three?[sw("blue","solid","the x–y circle"),sw("orange","dotted",st?"the two circles to ε_z":"the two circles to σ_z")].join("; ")+". ":"X is the x-face, Y the y-face and X′ the face turned through θ. ")+(st?"Strains in µε.":"Stresses in MPa."))
+    +(M?(M.UTS?" Red dashed: the modified Mohr limit.":" Red dashed: the yield limit of Tresca."+(M.cl?" Green: the cleavage strength.":"")):"")+note);
+}
+
+/* ---------- the element ---------- */
+function drawSolid(){
+  const svg=$("el"),W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  !S.D3&&solid==="flat"?square(svg,W,H):cube(svg,W,H);
+}
+function square(svg,W,H){
+  const cx=W/2,cy=H/2,h=Math.min(W/5.6,H/4.9),c=Math.cos(th*DEG),s=Math.sin(th*DEG),L=labels(W,H),p=Math.abs(th)>1e-9?"′":"";
+  const P=(u,v)=>[cx+u*c-v*s,cy-(u*s+v*c)],big=Math.max(Math.abs(S.sn),Math.abs(S.sy2),Math.abs(S.tn),1e-9);
+  let g=`<line x1="${cx-h*2.45}" y1="${cy}" x2="${cx+h*2.45}" y2="${cy}" stroke="var(--quiet)" stroke-dasharray="3 4"/>`,t=T(cx+h*2.45+5,cy+5,"x");L.box(cx+h*2.45,cy-9,cx+h*2.45+16,cy+9,7);
+  const q=[[-h,-h],[h,-h],[h,h],[-h,h]].map(a=>P(...a));q.forEach((a,i)=>L.line(...a,...q[(i+1)%4]));
+  g+=`<polygon points="${q.map(a=>a.map(z=>z.toFixed(1)).join(",")).join(" ")}" fill="var(--purple)" fill-opacity=".1" stroke="var(--purple)" stroke-width="2"/>`;
+  if(Math.abs(th)>.5){const r=h*1.62,e=P(h*2.5,0),a=th*DEG/2;g+=`<line x1="${cx}" y1="${cy}" x2="${e[0]}" y2="${e[1]}" stroke="var(--purple)" stroke-dasharray="3 4"/><path d="M${cx+r},${cy}A${r},${r} 0 0 ${th>0?0:1} ${cx+r*c},${cy-r*s}" fill="none" stroke="var(--purple)" stroke-width="1.5"/>`;
+    t+=L.put(...e,"x′","purple",outward(c,-s))+L.put(cx,cy,"θ","purple",[[(r+13)*Math.cos(a),-(r+13)*Math.sin(a)+5,"middle"],[(r-13)*Math.cos(a),-(r-13)*Math.sin(a)+5,"middle"]]);}
+  const nor=(ux,uy,v,n)=>{if(Math.abs(v)<big*.004)return;const l=h*(.4+.62*Math.abs(v)/big),a=P(ux*(h+4),uy*(h+4)),b=P(ux*(h+4+l),uy*(h+4+l)),k=v>0?"red":"blue";L.line(...a,...b,2);g+=v>0?arrow(...a,...b,k):arrow(...b,...a,k);
+    if(n){const d=[(b[0]-a[0])/l,(b[1]-a[1])/l];t+=L.put(...b,f(v),k,outward(...d));}};
+  nor(-1,0,S.sn);nor(0,-1,S.sy2);nor(1,0,S.sn,1);nor(0,1,S.sy2,1);
+  if(Math.abs(S.tn)>big*.004){const l=h*(.4+.4*Math.abs(S.tn)/big),z=S.tn>0?1:-1,e=h-7;
+    for(const u of [1,-1])g+=arrow(...P(u*e,-u*z*l),...P(u*e,u*z*l),"teal")+arrow(...P(-u*z*l,u*e),...P(u*z*l,u*e),"teal");
+    const a=P(0,0);t+=L.put(...a,"τ = "+f(S.tn),"teal",[[0,-9,"middle"]]);}
+  svg.innerHTML=g+t;
+  $("key2").innerHTML=sub(`σ_x${p} = ${f(S.sn)}, σ_y${p} = ${f(S.sy2)} and τ_x${p}y${p} = ${mp(S.tn)}. Red arrows pull, blue arrows push and green arrows shear, each in its true direction.`);
+}
+function cube(svg,W,H){
+  const h=Math.min(W,H)*.215,ca=Math.cos(cam.az*DEG),sa=Math.sin(cam.az*DEG),ce=Math.cos(cam.el*DEG),se=Math.sin(cam.el*DEG);
+  const right=[-sa,ca,0],up=[-se*ca,-se*sa,ce],eye=[ce*ca,ce*sa,se],cx=W/2,cy=H/2,L=labels(W,H),pri=solid==="pri"&&mode!=="three";
+  const P=v=>[cx+h*dot(v,right),cy-h*dot(v,up)],B=pri?S.dir:[[1,0,0],[0,1,0],[0,0,1]],add=(a,b,k=1)=>a.map((x,i)=>x+k*b[i]),pt=v=>P(v).map(z=>z.toFixed(1)).join(",");
+  const at=(i,j,k)=>add(add(B[0].map(x=>x*i),B[1],j),B[2],k),big=Math.max(...S.T.flat().map(Math.abs),...S.o.map(Math.abs),1e-9);let g="",top="",t="";
+  const E=[];for(let a=0;a<3;a++)for(const u of [1,-1])for(const w of [1,-1]){const b=(a+1)%3,c=(a+2)%3,p=[0,0,0],q=[0,0,0];p[a]=-1;q[a]=1;p[b]=q[b]=u;p[c]=q[c]=w;E.push([at(...p),at(...q),u*dot(B[b],eye)>0||w*dot(B[c],eye)>0]);}
+  E.forEach(([p,q,vis])=>{if(!vis)g+=`<path d="M${pt(p)}L${pt(q)}" stroke="var(--quiet)" stroke-width="1" stroke-dasharray="4 4"/>`;});
+  if(S.n&&!pri){                                                            // the plane N through the centre, cut out of the cube
+    const n=S.n,q=[];E.forEach(([a,b])=>{const x=dot(a,n),y=dot(b,n);if(Math.abs(x-y)<1e-9)return;const r=x/(x-y);if(r>=-1e-9&&r<=1+1e-9)q.push(add(a,add(b,a,-1),r));});
+    const u=unit(cross(n,Math.abs(n[2])<.9?[0,0,1]:[1,0,0])),w=cross(n,u);q.sort((a,b)=>Math.atan2(dot(a,w),dot(a,u))-Math.atan2(dot(b,w),dot(b,u)));
+    g+=`<polygon points="${q.map(pt).join(" ")}" fill="var(--purple)" fill-opacity=".26" stroke="var(--purple)" stroke-width="1.6"/>`;
+    const nn=dot(n,eye)<0?n.map(x=>-x):n,a=P([0,0,0]),b=P(nn.map(x=>x*1.9)),d=Math.hypot(b[0]-a[0],b[1]-a[1])||1;top+=arrow(...a,...b,"purple");L.line(...a,...b);t+=L.put(...b,"N","purple",outward((b[0]-a[0])/d,(b[1]-a[1])/d));}
+  E.forEach(([p,q,vis])=>{if(vis){L.line(...P(p),...P(q));g+=`<path d="M${pt(p)}L${pt(q)}" stroke="var(--ink)" stroke-width="1.7"/>`;}});
+  const name=pri?["σ_1","σ_2","σ_3"]:mode==="three"?["1","2","3"]:["x","y","z"];
+  for(let i=0;i<3;i++){const s=dot(B[i],eye)>=0?1:-1,n=B[i].map(x=>x*s),v=pri?S.o[i]:S.T[i][i],F=P(n),l=.45+.7*Math.abs(v)/big,far=P(n.map(x=>x*(1.05+l))),near=P(n.map(x=>x*1.05)),d=Math.hypot(far[0]-near[0],far[1]-near[1])||1,has=Math.abs(v)>big*.004;
+    L.line(...near,...far,2);
+    top+=has?(v>0?arrow(...near,...far,"red"):arrow(...far,...near,"blue")):`<line x1="${near[0]}" y1="${near[1]}" x2="${far[0]}" y2="${far[1]}" stroke="var(--quiet)" stroke-dasharray="3 4"/>`;
+    t+=L.put(...far,(pri?name[i]+" = "+f(v):(s<0?"−":"")+name[i]+(has?": "+f(v):"")),has?(v>0?"red":"blue"):"",outward((far[0]-near[0])/d,(far[1]-near[1])/d));
+    if(!pri)for(let j=0;j<3;j++){if(i===j)continue;const q=S.T[j][i]*s;if(Math.abs(q)<big*.004)continue;const m=.3+.5*Math.abs(q)/big;top+=arrow(...F,...P(add(n,B[j],(q>0?1:-1)*m)),"teal",2);}}
+  svg.innerHTML=g+top+t;
+  $("key2").innerHTML=sub((pri?"The principal faces carry normal stresses only. ":"Red arrows pull, blue arrows push and green arrows shear. "+(S.n?S.D3?"The purple plane is N. ":`The purple plane carries τ_max = ${mp(S.tmax)}. `:""))+"Drag the picture to turn it.");
+}
+
+/* ---------- numbers and working ---------- */
+const row=(a,b,cl="")=>`<tr${cl?` class="${cl}"`:""}><td>${sub(a)}</td><td class="n">${sub(b)}</td></tr>`,grp=t=>`<tr class="g"><th colspan="2" scope="colgroup">${sub(t)}</th></tr>`;
+function results(){
+  let h="";const u=x=>fr(x,1)+" µε",M=S.mat;
+  if(S.e){const e=S.e;h+=grp("Strains")+row("ε_x, ε_y",u(e.ex)+", "+u(e.ey))+row("γ_xy",u(e.g))+row("ε_1, "+(e.R?way(e.th1):"in every direction"),u(e.e1),"b")+row("ε_2, "+(e.R?way(e.th2):"in every direction"),u(e.e2),"b")
+    +row("largest γ in the plane, ε_1 − ε_2",u(e.gmax))+row("ε_z, through the thickness",u(e.ez))+row("largest γ of all",u(e.gabs));}
+  if(!S.D3){
+    if(mode!=="xy")h+=grp("Stresses on the x and y faces")+(S.k!=null?row("one part of the ratio",mp(S.k)):"")+row(mode==="vessel"?"σ_x = σ_L, along the axis":"σ_x",mp(S.sx))+row(mode==="vessel"?"σ_y = σ_h, round the wall":"σ_y",mp(S.sy))+row("τ_xy",mp(S.t))+(S.sz?row(mode==="vessel"?"σ_z = σ_r, through the wall":"σ_z",mp(S.sz)):"");
+    h+=grp("Mohr’s circle")+row("Centre C",mp(S.C))+row("Radius R = τ_3, the largest in-plane shear stress",mp(S.R))
+     +grp("Principal stresses in the plane")+row("σ_1, on "+on(S.th1),mp(S.s1),"b")+row("σ_2, on "+on(S.th2),mp(S.s2),"b")+(S.R?row("τ_x′y′ = +τ_3, on "+on(S.ths),mp(S.R)):"")
+     +(Math.abs(th)>1e-9?grp("The plane at θ = "+f(th)+"°")+row("σ_x′",mp(S.sn),"b")+row("τ_x′y′",mp(S.tn),"b")+row("σ_y′, on the perpendicular plane",mp(S.sy2)):"");
+    const inp=S.sz<=S.s1+1e-9&&S.sz>=S.s2-1e-9;
+    h+=grp("With the third principal stress, σ_z = "+mp(S.sz))+row("In order of size, σ_1 ≥ σ_2 ≥ σ_3",S.o.map(x=>f(x)).join(" ≥ "))+row("τ_max, "+(S.tmax<1e-9?"no shear on any plane":inp?"in the x–y plane":"on planes inclined to the surface"),mp(S.tmax),"b")+row("normal stress on its planes",mp(S.tmaxN));
+  }else{
+    h+=grp("Principal stresses and their directions (l, m, n)")+S.o.map((x,i)=>row(`σ_${i+1}, along ${dirs(S.dir[i])}`,mp(x),"b")).join("")
+     +grp("Principal shear stresses")+row("τ_1 = (σ_2 − σ_3)/2",mp(S.tau1))+row("τ_2 = (σ_1 − σ_3)/2 = τ_max",mp(S.tau2),"b")+row("τ_3 = (σ_1 − σ_2)/2",mp(S.tau3))+row("normal stress on the planes of τ_max",mp(S.tmaxN));
+    if(S.pn)h+=grp("The plane N, with the normal "+dirs(S.n))+row("σ_n",mp(S.pn.sn),"b")+row("τ",mp(S.pn.t),"b");
+    h+=grp("Invariants")+row("I_1",mp(S.inv[0]))+row("I_2",f(S.inv[1])+" MPa²")+row("I_3",f(S.inv[2],0)+" MPa³");
+  }
+  h+=grp("Hydrostatic part and effective stresses")+row("σ_hyd = σ_oct",mp(S.hyd))+row("J_2",f(S.J2)+" MPa²")+row("τ_oct",mp(S.toct))+row("von Mises stress σ̄",mp(S.vm),"b")+row("Tresca stress σ̄_T = σ_1 − σ_3",mp(S.tr),"b")
+    +row("triaxiality T_σ = σ_hyd/σ̄",f(S.triax))+(S.o[2]>1e-9?row("constraint factor σ_1/σ̄",f(S.constr)):"");
+  if(M&&M.YS)h+=grp(M.cl?"Load factors: how many times this load to reach the limit":"Safety factor against yielding")+row("X, von Mises",f(S.Xvm),"b")+row("X, Tresca",f(S.Xtr),"b")+(M.cl?row("cleavage, σ_cl/σ_1",f(S.Xcl),"b"):"");
+  if(S.br)h+=grp("Safety factor against fracture")+row("X, largest tension (Rankine)",f(S.br.Xnt))+(isFinite(S.br.Xnc)?row("X, largest compression",f(S.br.Xnc)):"")+row("X, Coulomb–Mohr",f(S.br.Xcm))+row("X, modified Mohr",f(S.br.Xmm),"b")+row("m_CM",f(S.br.m,3));
+  $("tb").innerHTML=h;
+}
+function working(){
+  const L=[],add=(t,...x)=>L.push(`<li><b>${sub(t)}</b>${x.filter(Boolean).map(y=>`<span>${sub(y)}</span>`).join("")}</li>`),v=S.v,q=par,M=S.mat;
+  if(S.err){$("steps").innerHTML="";return;}
+  if(mode==="cr")add("The point X",`σ_x = C + R cos φ = ${f(v.C)} + ${f(v.R)} cos ${f(v.phi)}° = ${mp(S.sx)}`,`σ_y = C − R cos φ = ${mp(S.sy)}`,`τ_xy = −R sin φ = ${mp(S.t)}, with φ the angle of CX`);
+  if(mode==="sum")add("Add the two states",`σ_x = ${f(v.sx)} + ${q(v.sx2)} = ${mp(S.sx)}`,`σ_y = ${f(v.sy)} + ${q(v.sy2)} = ${mp(S.sy)}`,`τ_xy = ${f(v.t)} + ${q(v.t2)} = ${mp(S.t)}`);
+  if(mode==="back"){add("Two equations",`σ_x′ = (σ_x + σ_y)/2 + (σ_x − σ_y)/2 · cos 2θ + τ_xy sin 2θ = ${f(v.sp)}`,`τ_x′y′ = −(σ_x − σ_y)/2 · sin 2θ + τ_xy cos 2θ = ${f(v.tp)}`,`Here 2θ = ${f(2*v.th0)}° and ${v.known==="sx"?"σ_x = "+f(v.sxk):`σ_x = ${f(v.ra)}k_s, σ_y = ${f(v.rb)}k_s`}.`);
+    add("Solve for the two unknowns",v.known==="sx"?"":`k_s = ${mp(S.k)}`,`σ_x = ${mp(S.sx)}, σ_y = ${mp(S.sy)}, τ_xy = ${mp(S.t)}`);}
+  if(S.e){const e=S.e,thick=v.through==="thick",E=v.E*1e3;
+    if(mode==="gauge")add("Strains from the gauges",`ε_x = ε_a = ${f(e.ex)} µε`,v.type===45?`ε_y = ε_c = ${f(e.ey)} µε`:`ε_y = (2ε_b + 2ε_c − ε_a)/3 = ${f(e.ey,1)} µε`,v.type===45?`γ_xy = 2ε_b − (ε_a + ε_c) = 2 × ${q(v.eb)} − (${f(v.ea)} + ${q(v.ec)}) = ${f(e.g)} µε`:`γ_xy = (2/√3)(ε_b − ε_c) = ${f(e.g,1)} µε`);
+    add("The strain circle, with γ/2 in place of τ",`centre (ε_x + ε_y)/2 = ${f(e.C,1)} µε`,`radius √{[(ε_x − ε_y)/2]² + (γ_xy/2)²} = ${f(e.R,1)} µε`,`ε_1 = ${f(e.e1,1)} µε, ε_2 = ${f(e.e2,1)} µε`,thick?"ε_z = 0 (plane strain)":`ε_z = −ν(ε_x + ε_y)/(1 − ν) = ${f(e.ez,1)} µε`);
+    if(thick)add("Hooke’s law for plane strain",`E/[(1 + ν)(1 − 2ν)] = ${f(E/((1+v.nu)*(1-2*v.nu)),0)} MPa and G = E/[2(1 + ν)] = ${f(E/2/(1+v.nu),0)} MPa`,`σ_x = E/[(1 + ν)(1 − 2ν)] · [(1 − ν)ε_x + νε_y] = ${mp(S.sx)}`,`σ_y = ${mp(S.sy)}, in the same way`,`σ_z = ν(σ_x + σ_y) = ${mp(S.sz)}`,`τ_xy = Gγ_xy = ${mp(S.t)}`);
+    else add("Hooke’s law for plane stress",`E/(1 − ν²) = ${f(E/(1-v.nu**2),0)} MPa and G = E/[2(1 + ν)] = ${f(E/2/(1+v.nu),0)} MPa`,`σ_x = E/(1 − ν²) · (ε_x + νε_y) = ${mp(S.sx)}`,`σ_y = E/(1 − ν²) · (ε_y + νε_x) = ${mp(S.sy)}`,`τ_xy = Gγ_xy = ${mp(S.t)}`);}
+  if(mode==="vessel")v.shape==="sphere"?add("Stresses in the wall",`σ_x = σ_y = pr/2t_w = ${f(v.p)} × ${f(v.r)}/(2 × ${f(v.tw)}) = ${mp(S.sx)}`,`through the wall, σ_r = ${mp(S.sz)}`)
+    :add("Stresses in the wall",`hoop, σ_h = pr/t_w = ${f(v.p)} × ${f(v.r)}/${f(v.tw)} = ${mp(S.sy)}`,`along the axis, σ_L = pr/2t_w = ${mp(S.sx)}`,v.Mt?`torque, τ = M_t/(2πr_m²t_w) = ${mp(S.t)}, with the mean radius r_m = r + t_w/2 = ${f(v.r+v.tw/2)} mm`:"",`through the wall, σ_r = ${mp(S.sz)}`);
+  if(mode==="shaft")add("Stresses at the surface",`σ_x = 32M_b/πd³ + 4P/πd² = ${mp(S.sx)}`,`τ_xy = 16M_t/πd³ = ${mp(S.t)}`);
+  if(mode==="crack")add("The elastic field near the tip",`K_I/√(2πr) = ${mp(S.A)}`,`σ_x = K_I/√(2πr) · cos(θ/2)[1 − sin(θ/2) sin(3θ/2)] = ${mp(S.sx)}`,`σ_y = K_I/√(2πr) · cos(θ/2)[1 + sin(θ/2) sin(3θ/2)] = ${mp(S.sy)}`,`τ_xy = K_I/√(2πr) · cos(θ/2) sin(θ/2) cos(3θ/2) = ${mp(S.t)}`,v.plate==="thick"?`σ_z = ν(σ_x + σ_y) = ${mp(S.sz)} (plane strain)`:"σ_z = 0 (plane stress)");
+  if(v.press&&S.D3)add("With the pressure",`Each normal stress falls by ${mp(v.press)}, to ${f(S.sx)}, ${f(S.sy)} and ${mp(S.sz)}. The shear stresses do not change.`);
+  if(!S.D3){
+    add("Centre",`C = (σ_x + σ_y)/2 = (${f(S.sx)} + ${q(S.sy)})/2 = ${mp(S.C)}`);
+    add("Radius",`R = √{[(σ_x − σ_y)/2]² + τ_xy²} = √(${q(S.a)}² + ${q(S.t)}²) = ${mp(S.R)}`);
+    add("Points on the circle",`X = (σ_x, −τ_xy) = (${f(S.sx)}, ${f(-S.t)}) and Y = (σ_y, +τ_xy) = (${f(S.sy)}, ${f(S.t)})`,S.t?`τ_xy is ${S.t>0?"positive and turns the x-faces counter-clockwise, so X lies below":"negative and turns the x-faces clockwise, so X lies above"} the axis.`:"There is no shear on these faces, so X and Y lie on the axis.");
+    add("Principal stresses",`σ_1 = C + R = ${f(S.C)} + ${f(S.R)} = ${mp(S.s1)}`,`σ_2 = C − R = ${f(S.C)} − ${f(S.R)} = ${mp(S.s2)}`);
+    if(S.R){const d=S.sx-S.sy,flat=Math.abs(d)<1e-9*Math.max(1,Math.abs(S.sx)),rt=flat?45*Math.sign(S.t):Math.atan(2*S.t/d)/DEG/2,s=turned(S.sx,S.sy,S.t,rt).sn;
+      add("Their planes",`tan 2θ_p = 2τ_xy/(σ_x − σ_y) = ${f(2*S.t)}/${flat?0:q(d)}${flat?", which is infinite":" = "+f(2*S.t/d,3)}, so θ_p = ${f(rt)}° or ${f(rt>0?rt-90:rt+90)}°.`,`At θ = ${f(rt)}° the equation for σ_x′ gives ${mp(s)}, which is σ_${Math.abs(s-S.s1)<Math.abs(s-S.s2)?1:2}.`,`Hence σ_1 acts on ${on(S.th1)}, and σ_2 on ${on(S.th2)}.`);}
+    else add("Their planes","The circle is a point, because every plane perpendicular to the x–y plane carries the same normal stress and no shear.");
+    if(Math.abs(th)>1e-9){const C2=Math.cos(2*th*DEG),S2=Math.sin(2*th*DEG);add("The plane at θ = "+f(th)+"°",`σ_x′ = C + (σ_x − σ_y)/2 · cos 2θ + τ_xy sin 2θ = ${f(S.C)}${plus(S.a)} × ${q(C2,4)}${plus(S.t)} × ${q(S2,4)} = ${mp(S.sn)}`,`τ_x′y′ = −(σ_x − σ_y)/2 · sin 2θ + τ_xy cos 2θ = ${f(-S.a)} × ${q(S2,4)}${plus(S.t)} × ${q(C2,4)} = ${mp(S.tn)}`,`On the circle this plane is X′ = (${f(S.sn)}, ${f(-S.tn)}), a turn of ${f(Math.abs(2*th))}° ${th>0?"counter-clockwise":"clockwise"} from X.`);}
+    add("The largest shear stress of all",`The third principal stress is σ_z = ${mp(S.sz)}. In order of size the three are ${S.o.map(x=>f(x)).join(", ")}.`,`τ_max = (σ_max − σ_min)/2 = (${f(S.o[0])} − ${q(S.o[2])})/2 = ${mp(S.tmax)}`,S.tmax>S.R+1e-9?`This is larger than τ_3 = ${mp(S.R)}, so the largest circle is not the x–y circle.`:"");
+  }else{
+    if(mode==="six"){const I=S.inv,c=(x,s)=>Math.abs(x)<5e-3?"":(x<0?" − ":" + ")+f(Math.abs(x))+s,d=S.dir[0];
+      add("Invariants",`I_1 = σ_x + σ_y + σ_z = ${mp(I[0])}`,`I_2 = σ_xσ_y + σ_yσ_z + σ_zσ_x − τ_xy² − τ_yz² − τ_zx² = ${f(I[1])} MPa²`,`I_3 = σ_xσ_yσ_z + 2τ_xyτ_yzτ_zx − σ_xτ_yz² − σ_yτ_zx² − σ_zτ_xy² = ${f(I[2],0)} MPa³`);
+      add("The characteristic equation",`σ³${c(-I[0],"σ²")}${c(I[1],"σ")}${c(-I[2],"")} = 0`,`Its roots are ${S.o.map(x=>f(x)).join(", ")} MPa. They add up to ${f(S.o[0]+S.o[1]+S.o[2])}, which is I_1.`);
+      if(S.o[0]-S.o[1]>1e-6)add("Direction of σ_1",`(σ_x − σ_1)l + τ_xy m + τ_zx n = 0`,`τ_xy l + (σ_y − σ_1)m + τ_yz n = 0, with l² + m² + n² = 1`,`(l, m, n) = ${dirs(d)}, at ${d.map(x=>f(Math.acos(Math.max(-1,Math.min(1,x)))/DEG,1)+"°").join(", ")} to x, y and z`);
+      else add("Direction of σ_1","The two largest principal stresses are equal, so every direction normal to the third axis is a principal direction.");}
+    else add("Order the principal stresses",`σ_1 = ${f(S.o[0])}, σ_2 = ${f(S.o[1])}, σ_3 = ${mp(S.o[2])}`);
+    add("The three circles",...[[0,2],[0,1],[1,2]].map(([i,j])=>`σ_${i+1} and σ_${j+1}: centre ${f((S.o[i]+S.o[j])/2)}, radius ${mp((S.o[i]-S.o[j])/2)}`));
+    add("The largest shear stress",`τ_max = (σ_1 − σ_3)/2 = (${f(S.o[0])} − ${q(S.o[2])})/2 = ${mp(S.tmax)}, with the normal stress ${mp(S.tmaxN)}`,S.tmax>1e-9?"It acts on the planes that contain the σ_2 axis and lie at 45° to the other two.":"");
+    if(S.pn){const s=S.pn.S;add("The plane N",`(l, m, n) = ${dirs(S.n)}`,mode==="three"?`σ_n = σ_1l² + σ_2m² + σ_3n², with each stress on its own axis, = ${mp(S.pn.sn)}`:`S_x = σ_x l + τ_xy m + τ_zx n = ${f(s[0])}, S_y = ${f(s[1])}, S_z = ${mp(s[2])}`,mode==="three"?"":`σ_n = S_x l + S_y m + S_z n = ${mp(S.pn.sn)}`,mode==="three"?`τ = √(S² − σ_n²) = ${mp(S.pn.t)}, with S the total stress ${mp(Math.hypot(...s))}`:`τ = √(S_x² + S_y² + S_z² − σ_n²) = ${mp(S.pn.t)}`);}
+    add("The octahedral plane",`σ_oct = (σ_1 + σ_2 + σ_3)/3 = ${mp(S.oct)}`,`τ_oct = ⅓√[(σ_1 − σ_2)² + (σ_2 − σ_3)² + (σ_3 − σ_1)²] = ${mp(S.toct)}`);
+  }
+  if(M&&M.YS)add("Yielding",`σ̄ = √{½[(σ_1 − σ_2)² + (σ_2 − σ_3)² + (σ_3 − σ_1)²]} = ${mp(S.vm)} (von Mises), so X = ${f(M.YS)}/${f(S.vm)} = ${f(S.Xvm)}`,`σ̄_T = σ_1 − σ_3 = ${mp(S.tr)} (Tresca), so X = ${f(M.YS)}/${f(S.tr)} = ${f(S.Xtr)}`);
+  if(M&&M.cl)add("Cleavage",S.o[0]>1e-9?`σ_1 reaches σ_cl at ${f(M.cl)}/${f(S.o[0])} = ${f(S.Xcl)} times this load.`:"No principal stress is tensile, so there is no cleavage.");
+  if(S.br){const b=S.br;add("Fracture",M.fit==="both"?`m_CM = (σ_UCS − σ_UTS)/(σ_UCS + σ_UTS) = ${f(b.m,3)}`:`φ_f = 90° − 2θ_c = ${f(90-2*M.thc)}°, so m_CM = sin φ_f = ${f(b.m,4)}`,`C_ij = [|σ_i − σ_j| + m_CM(σ_i + σ_j)]/(1 − m_CM)`,`C_12 = ${f(b.c12)}, C_23 = ${f(b.c23)}, C_13 = ${mp(b.c13)}`,`Coulomb–Mohr: X = σ_UCS/σ_CM = ${f(M.UCS)}/${f(b.cm)} = ${f(b.Xcm)}`,S.o[0]>1e-9?`largest tension: X = σ_UTS/σ_1 = ${f(M.UTS)}/${f(S.o[0])} = ${f(b.Xnt)}`:"No principal stress is tensile, so σ_UTS sets no limit.",`Modified Mohr takes the smaller, X = ${f(b.Xmm)}. ${b.Xnt<=b.Xcm?"The largest tension decides.":"Shear on an inclined plane decides."}`);}
+  $("steps").innerHTML=L.join("");
+}
+function answers(){
+  const F=S.find,M=S.mat;
+  let h="";
+  if(M&&M.cl){const y=S.Xvm,c=S.Xcl;h=!isFinite(c)&&!isFinite(y)?"There is no stress yet.":`As the load rises, it ${y<c?"<b>yields first</b>":"<b>cleaves first</b>"}, at ${f(Math.min(y,c))} times this load. ${y<c?"Cleavage":"Yielding"} would need ${isFinite(Math.max(y,c))?f(Math.max(y,c))+" times this load":"tension, and there is none"}.`;}
+  else if(M&&M.YS)h=(S.Xvm>1&&S.Xtr>1?"It does not yield.":S.Xvm<=1&&S.Xtr<=1?"It yields.":"It yields by Tresca and not by von Mises.")+` X = ${f(S.Xvm)} by von Mises and ${f(S.Xtr)} by Tresca.`;
+  else if(S.br)h=(S.br.Xmm>1?"It does not break.":"It breaks.")+` X = ${f(S.br.Xmm)} by modified Mohr, where ${S.br.Xnt<=S.br.Xcm?"the largest tension decides":"shear on an inclined plane decides"}.`;
+  $("a-mat").innerHTML=sub(h);
+  $("a-find").innerHTML=sub($("target").value===""?"Type a normal stress.":F==="all"?"At every angle, because the circle is a point.":!F||!F.length?`At no angle, because the normal stress always lies between σ_2 = ${f(S.s2)} and σ_1 = ${mp(S.s1)}.`
+    :F.map(a=>`<button type="button" data-turnto="${a}">θ = ${f(a)}°</button> with τ_x′y′ = ${mp(turned(S.sx,S.sy,S.t,a).tn)}`).join("<br>"));
+  const l=S.lim,one=x=>x==null?"none, because it yields already":mp(x);
+  $("a-limit").innerHTML=sub((l?`With σ_x = ${f(S.sx)}, σ_y = ${f(S.sy)}, σ_z = ${f(S.sz)} and σ_YS = ${mp(M.YS)}, the largest |τ_xy| before yielding is<br>by Tresca, ${one(l.tr)};<br>by von Mises, ${one(l.vm)}.`
+    :"For yielding, choose a ductile material under the first question and give its yield strength.")+(S.torig&&!S.sz?`<br>The x–y circle passes through the origin at |τ_xy| = √(σ_xσ_y) = ${mp(S.torig)}. Below this value the largest shear stress lies out of the plane.`:""));
+  $("a-gauges").innerHTML=S.read?sub(["a","b","c"].map((g,i)=>`ε_${g} = ${fr(S.read[i],1)} µε`).join("<br>")):"Give a positive E.";
+  $("a-diam").innerHTML=!M||!M.YS?"Choose a ductile material under the first question and give its yield strength.":S.diam&&S.diam[0]?`The diameter must be at least ${f(S.diam[0],1)} mm by Tresca and ${f(S.diam[1],1)} mm by von Mises, for these loads.`:"Give a safety factor and at least one load.";
+}
+const same=()=>book&&JSON.stringify(readFields())===book.sig;
+function bookCheck(){
+  $("bookbox").hidden=!book;if(!book)return;const s=same();
+  $("h-book").textContent=book.n;$("again").hidden=s;
+  $("bookn").innerHTML=sub(book.t)+`, p.\u00a0${book.p}. `+(s?(book.note?sub(book.note)+" ":"")+"The answers printed in the book, each with ✓ where the calculator agrees:":"You have changed the numbers. The book’s answers belong to its own numbers:");
+  $("booktb").innerHTML=book.ans.map(([l,k,x,u,tol])=>{const v=k.split(".").reduce((o,p)=>o==null?o:o[p],S),d=(x.split(".")[1]||"").length,ok=v!=null&&Math.abs(v-x)<=(tol||.5*10**-d)+1e-6;
+    const [a,b]=x.replace("-","−").split(".");return `<tr><td>${sub(l)}</td><td class="n">${a.replace("−","").length>4?a.replace(/\d(?=(\d{3})+$)/g,"$&\u202f"):a}${b?"."+b:""}${u===undefined||(u===""&&tol)?" MPa":u}</td><td class="n ${ok?"ok":"no"}">${!s?"":ok?"✓":f(v)}</td></tr>`;}).join("");
+}
+let timer=0;
+function keepAddress(){clearTimeout(timer);timer=setTimeout(()=>{try{history.replaceState(null,"",address());}catch(_){}},250);}
+const address=()=>"#"+(same()?book.id:mode+"="+MODE[mode].f.map(([k])=>S.v[k]).join(",")+(Math.abs(th)>1e-9?"@"+Math.round(th*100)/100:""));
+function update(){
+  solveAll();$("err").hidden=!S.err;$("err").textContent=S.err||"";
+  const show=(id,on)=>{$(id).hidden=!on;},D3=S.D3;
+  show("turn2",!D3);show("turn3",D3);show("which",!!S.e);show("rings",!D3);show("solidb",mode!=="three");document.querySelector("[data-solid=flat]").hidden=D3;
+  show("d-find",!D3);show("d-limit",!D3);show("d-gauges",!D3&&!S.e);show("d-diam",mode==="shaft");
+  const k=$("kind").value;all("[data-k]").forEach(e=>{e.hidden=!k||!e.dataset.k.split(" ").includes(k)||!!(e.dataset.f&&$("fit").value!==e.dataset.f);});
+  const n=mode==="three"?["axis 1","axis 2","axis 3"]:["x","y","z"];["ax","ay","az"].forEach((c,i)=>{document.querySelector("."+c).textContent=n[i];});
+  const now=D3&&solid==="flat"?"xyz":solid,st=S.e?view:"stress";
+  all("[data-view]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.view===st));all("[data-rings]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.rings===rings));all("[data-solid]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.solid===now));
+  drawCircle();drawSolid();results();working();answers();bookCheck();keepAddress();
+}
+function setTurn(a){th=Math.round(norm180(a)*1e6)/1e6;$("th").value=th;$("thn").value=Math.round(th*100)/100;update();}
+function setMode(m,vals){mode=m;$("mode").value=m;view="stress";solid="flat";cam={az:35,el:22};buildFields(vals);}
+function plane(v){["pl","pm","pn"].forEach((i,k)=>{$(i).value=+v[k].toFixed(4);});}
+function load(b){
+  book=b;$("prob").value=b.id;setMode(b.m,b.v);
+  rings=b.three?3:1;view=b.view||"stress";$("target").value=b.target==null?"":b.target;$("X").value=b.X||2;
+  const M=b.mat;$("kind").value=M?M.kind:"";if(M)["YS","cl","UTS","UCS","fit","thc"].forEach(k=>{if(M[k]!==undefined)$(k).value=M[k];});
+  if(b.gz){$("gE").value=b.gz.E;$("gnu").value=b.gz.nu;$("gtype").value=b.gz.type;}
+  plane(b.pl||[1,1,1]);
+  all("#ask details").forEach(d=>{const o=d.id.slice(2);d.open=b.open===o||(o==="mat"&&!!M);});
+  book.sig=JSON.stringify(readFields());setTurn(b.th||0);
+}
+function fromAddress(){
+  let h="";try{h=decodeURIComponent(location.hash.slice(1));}catch(_){}
+  const b=BOOK.flatMap(g=>g[1]).find(x=>x.id===h);if(b){load(b);return true;}
+  const p=/^(\w+)=([^@]*)(?:@(.*))?$/.exec(h);if(!p||!Object.hasOwn(MODE,p[1]))return false;
+  const x=p[2].split(","),v={};MODE[p[1]].f.forEach(([k,,,d,o],i)=>{v[k]=Array.isArray(o)?((o.find(([a])=>String(a)===x[i])||[d])[0]):isFinite(parseFloat(x[i]))?parseFloat(x[i]):d;});
+  book=null;$("prob").value="";setMode(p[1],v);setTurn(parseFloat(p[3])||0);return true;
+}
+$("prob").innerHTML=`<option value="">Choose a problem</option>`+BOOK.map(([g,l])=>`<optgroup label="${g}">${l.map(b=>`<option value="${b.id}">${b.n}: ${b.t}</option>`).join("")}</optgroup>`).join("");
+$("prob").addEventListener("change",e=>{const b=BOOK.flatMap(g=>g[1]).find(x=>x.id===e.target.value);if(b)load(b);else{book=null;update();}});
+$("mode").addEventListener("change",e=>{book=null;$("prob").value="";setMode(e.target.value);setTurn(0);});
+document.addEventListener("input",e=>{const i=e.target.id;if(i==="th")setTurn(+e.target.value);else if(i==="thn"){th=Math.max(-90,Math.min(90,parseFloat(e.target.value)||0));$("th").value=th;update();}
+  else if(i!=="prob"&&i!=="mode")update();});
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if(d.turn!==undefined)setTurn(d.turn==="0"?0:S[d.turn]||0);else if(d.turnto)setTurn(+d.turnto);
+  else if(d.plane){plane(d.plane==="max"?shearPlane():d.plane==="oct"?unit([0,1,2].map(i=>S.dir[0][i]+S.dir[1][i]+S.dir[2][i])):S.dir[0]);update();}
+  else if(d.view){view=d.view;update();}else if(d.rings){rings=+d.rings;update();}else if(d.solid){solid=d.solid;aim();update();}
+  else if(b.id==="again")load(book);
+  else if(b.id==="link"){const u=location.href.split("#")[0]+address(),done=()=>{b.textContent="Link copied";setTimeout(()=>{b.textContent="Copy a link to these numbers";},2000);};
+    const old=()=>{const t=document.createElement("textarea");t.value=u;document.body.append(t);t.select();document.execCommand("copy");t.remove();done();};
+    navigator.clipboard?navigator.clipboard.writeText(u).then(done,old):old();}});
+{ // drag X′ round the circle or N inside the three circles; drag the cube to turn it
+  const svg=$("svg"),el=$("el");let what=null,last=null;
+  const mv=e=>{const r=svg.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+    if(what==="x"){const a=Math.atan2(-(y-geo.cy),x-geo.cx);setTurn(Math.round((a-geo.al)/DEG/2*2)/2);}
+    else{const q=planeFor(S.o,(x-geo.px(0))/geo.k,Math.abs((geo.cy-y)/geo.k));plane([0,1,2].map(i=>q[0]*S.dir[0][i]+q[1]*S.dir[1][i]+q[2]*S.dir[2][i]));update();}};
+  svg.addEventListener("pointerdown",e=>{const h=e.target.dataset&&e.target.dataset.h;if(h){what=h;svg.setPointerCapture(e.pointerId);e.preventDefault();}});
+  svg.addEventListener("pointermove",e=>{if(what)mv(e);});["pointerup","pointercancel"].forEach(n=>svg.addEventListener(n,()=>{what=null;}));
+  el.addEventListener("pointerdown",e=>{if(S.D3||solid!=="flat"){last=[e.clientX,e.clientY];el.setPointerCapture(e.pointerId);}});
+  el.addEventListener("pointermove",e=>{if(!last)return;cam.az-=(e.clientX-last[0])*.5;cam.el=Math.max(-85,Math.min(85,cam.el+(e.clientY-last[1])*.5));last=[e.clientX,e.clientY];drawSolid();});
+  ["pointerup","pointercancel"].forEach(n=>el.addEventListener(n,()=>{last=null;}));
+}
+const ro=new ResizeObserver(()=>{drawCircle();drawSolid();});ro.observe($("svg"));ro.observe($("el"));
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{drawCircle();drawSolid();});
+window.addEventListener("hashchange",fromAddress);
+if(!fromAddress())load(BOOK.flatMap(g=>g[1]).find(b=>b.id==="ex2.14"));
 </script>
 </body>
 </html>
