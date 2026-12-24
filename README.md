@@ -4,7 +4,7 @@ This is the online companion to the textbook *Mechanical Behaviour of Materials*
 
 **The website, easiest on a phone: <https://hossainrashed.github.io/mme313-companion/>.** It opens every file below directly. It is made from this repository: a change merged here shows there a minute or two later.
 
-The printed book links here, with a QR code, on the copyright page, on the first page of Appendix B, on the page of Appendix C and on the back cover.
+The printed book leads to the website, with its address and a QR code, on the copyright page, on the first page of Appendix B, on the page of Appendix C and on the back cover.
 
 ## What is here
 
