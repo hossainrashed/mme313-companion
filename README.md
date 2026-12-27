@@ -46,7 +46,7 @@ These appear in the printed book only, and each PDF names them on its first page
 
 ## Version
 
-Built on 24 December 2026 from the final text of the 3rd edition (1092 pages). The first version was built on 18 November 2026. Figure, section and page numbers are those of the printed book, and each PDF gives this date on its first page. A new version will be built for each printing of the book.
+Built on 24 December 2026 from the final text of the 3rd edition (1096 pages). The first version was built on 18 November 2026. Figure, section and page numbers are those of the printed book, and each PDF gives this date on its first page. A new version will be built for each printing of the book.
 
 ## Copyright
 
