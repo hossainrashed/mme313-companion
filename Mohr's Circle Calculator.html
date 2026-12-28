@@ -346,37 +346,37 @@ const duct=YS=>({kind:"ductile",YS}),brit=(UTS,UCS,fit)=>({kind:"brittle",UTS,UC
 const xy=(sx,sy,t,sz)=>({sx,sy,t,sz:sz||0}),pr=(s1,s2,s3)=>({s1,s2,s3,press:0});
 const BOOK=[
 ["Appendix A, worked examples",[
- {id:"exA.1",n:"Worked Example A.1",p:975,t:"Principal stresses and maximum shear stress",m:"xy",v:xy(-20,90,60),ans:[["σ_1","s1","116.39"],["σ_2","s2","-46.39"],["τ_3","R","81.39"]]},
- {id:"exA.2",n:"Worked Example A.2",p:976,t:"Stresses on a rotated plane",m:"xy",v:xy(100,20,-30),th:-25,ans:[["σ_x′","sn","108.69"],["τ_x′y′","tn","11.36"]]}]],
+ {id:"exA.1",n:"Worked Example A.1",p:979,t:"Principal stresses and maximum shear stress",m:"xy",v:xy(-20,90,60),ans:[["σ_1","s1","116.39"],["σ_2","s2","-46.39"],["τ_3","R","81.39"]]},
+ {id:"exA.2",n:"Worked Example A.2",p:980,t:"Stresses on a rotated plane",m:"xy",v:xy(100,20,-30),th:-25,ans:[["σ_x′","sn","108.69"],["τ_x′y′","tn","11.36"]]}]],
 ["Appendix A, beginner",[
- {id:"A1",p:977,t:"Centre and radius",m:"xy",v:xy(90,20,25),ans:[["C","C","55"],["R","R","43.01"]]},
- {id:"A2",p:977,t:"Principal stresses and maximum shear stress",m:"xy",v:xy(-40,60,-30),ans:[["σ_1","s1","68.31"],["σ_2","s2","-48.31"],["τ_3","R","58.31"]]},
- {id:"A3",p:977,t:"Orientation of the principal planes",m:"xy",v:xy(50,-10,40),ans:[["θ_p, plane of σ_1","th1","26.57","°"]]},
- {id:"A4",p:977,t:"Stresses from principal stresses",m:"xy",v:xy(120,40,0),three:1,ans:[["τ_3","R","40"],["normal stress on its planes","C","80"]]},
- {id:"A5",p:977,t:"Pure shear",m:"xy",v:xy(0,0,60),ans:[["σ_1","s1","60"],["its plane","th1","45","°"],["σ_2","s2","-60"],["its plane","th2m","135","°"]]},
- {id:"A6",p:977,t:"Uniaxial tension",m:"xy",v:xy(80,0,0),th:30,ans:[["σ_x′","sn","60"],["τ_x′y′","tn","-34.64"]]},
- {id:"A7",p:977,t:"Stresses on a rotated plane",m:"xy",v:xy(20,100,40),th:45,ans:[["σ_x′","sn","100"],["τ_x′y′","tn","40"]]},
- {id:"A8",p:977,t:"Equal biaxial tension",m:"xy",v:xy(75,75,0),three:1,ans:[["σ_1","s1","75"],["σ_2","s2","75"],["τ_3","R","0"]]},
- {id:"A9",p:977,t:"Working backwards",m:"cr",v:{C:25,R:45,phi:0},ans:[["σ_x","sx","70"],["σ_y","sy","-20"],["τ_xy","t","0"]]},
- {id:"A10",p:978,t:"Biaxial compression",m:"xy",v:xy(-30,-90,20),three:1,ans:[["σ_1","s1","-23.94"],["σ_2","s2","-96.06"],["τ_3","R","36.06"]]}]],
+ {id:"A1",p:981,t:"Centre and radius",m:"xy",v:xy(90,20,25),ans:[["C","C","55"],["R","R","43.01"]]},
+ {id:"A2",p:981,t:"Principal stresses and maximum shear stress",m:"xy",v:xy(-40,60,-30),ans:[["σ_1","s1","68.31"],["σ_2","s2","-48.31"],["τ_3","R","58.31"]]},
+ {id:"A3",p:981,t:"Orientation of the principal planes",m:"xy",v:xy(50,-10,40),ans:[["θ_p, plane of σ_1","th1","26.57","°"]]},
+ {id:"A4",p:981,t:"Stresses from principal stresses",m:"xy",v:xy(120,40,0),three:1,ans:[["τ_3","R","40"],["normal stress on its planes","C","80"]]},
+ {id:"A5",p:981,t:"Pure shear",m:"xy",v:xy(0,0,60),ans:[["σ_1","s1","60"],["its plane","th1","45","°"],["σ_2","s2","-60"],["its plane","th2m","135","°"]]},
+ {id:"A6",p:981,t:"Uniaxial tension",m:"xy",v:xy(80,0,0),th:30,ans:[["σ_x′","sn","60"],["τ_x′y′","tn","-34.64"]]},
+ {id:"A7",p:981,t:"Stresses on a rotated plane",m:"xy",v:xy(20,100,40),th:45,ans:[["σ_x′","sn","100"],["τ_x′y′","tn","40"]]},
+ {id:"A8",p:981,t:"Equal biaxial tension",m:"xy",v:xy(75,75,0),three:1,ans:[["σ_1","s1","75"],["σ_2","s2","75"],["τ_3","R","0"]]},
+ {id:"A9",p:981,t:"Working backwards",m:"cr",v:{C:25,R:45,phi:0},ans:[["σ_x","sx","70"],["σ_y","sy","-20"],["τ_xy","t","0"]]},
+ {id:"A10",p:982,t:"Biaxial compression",m:"xy",v:xy(-30,-90,20),three:1,ans:[["σ_1","s1","-23.94"],["σ_2","s2","-96.06"],["τ_3","R","36.06"]]}]],
 ["Appendix A, intermediate",[
- {id:"A11",p:985,t:"Cylindrical pressure vessel",m:"xy",v:xy(200,100,0),three:1,ans:[["τ_3","R","50"],["τ_max","tmax","100"]]},
- {id:"A12",p:985,t:"Automotive drive shaft",m:"xy",v:xy(60,0,80),ans:[["σ_1","s1","115.44"],["σ_2","s2","-55.44"]]},
- {id:"A13",p:985,t:"Welded steel plate",m:"xy",v:xy(90,0,0),th:30,ans:[["σ_n","sn","67.50"],["τ_nt","tn","-38.97"]]},
- {id:"A14",p:985,t:"Structural I-beam",m:"xy",v:xy(-150,0,50),ans:[["σ_2","s2","-165.14"],["θ_p, plane of σ_2","th2","-16.85","°"]]},
- {id:"A15",p:985,t:"Aircraft wing spar",m:"xy",v:xy(40,-10,-30),ans:[["C","C","15"],["τ_3","R","39.05"]]}]],
+ {id:"A11",p:989,t:"Cylindrical pressure vessel",m:"xy",v:xy(200,100,0),three:1,ans:[["τ_3","R","50"],["τ_max","tmax","100"]]},
+ {id:"A12",p:989,t:"Automotive drive shaft",m:"xy",v:xy(60,0,80),ans:[["σ_1","s1","115.44"],["σ_2","s2","-55.44"]]},
+ {id:"A13",p:989,t:"Welded steel plate",m:"xy",v:xy(90,0,0),th:30,ans:[["σ_n","sn","67.50"],["τ_nt","tn","-38.97"]]},
+ {id:"A14",p:989,t:"Structural I-beam",m:"xy",v:xy(-150,0,50),ans:[["σ_2","s2","-165.14"],["θ_p, plane of σ_2","th2","-16.85","°"]]},
+ {id:"A15",p:989,t:"Aircraft wing spar",m:"xy",v:xy(40,-10,-30),ans:[["C","C","15"],["τ_3","R","39.05"]]}]],
 ["Appendix A, advanced",[
- {id:"A16",p:990,t:"Strain-gauge data on an aerospace bracket",m:"gauge",v:{type:45,ea:800,eb:500,ec:-200,E:70,nu:.33},three:1,ans:[["γ_xy","e.g","400"," µε"],["σ_x","sx","57.66"],["σ_y","sy","5.03"],["τ_xy","t","10.53"],["σ_1","s1","59.69"],["σ_2","s2","3.00"],["τ_3","R","28.34"],["τ_max","tmax","29.84"]]},
- {id:"A17",p:990,t:"Design limit for yielding in a drive component",m:"xy",v:xy(120,-40,0),mat:duct(350),open:"limit",ans:[["largest |τ_xy|, Tresca","lim.tr","155.64"]]},
- {id:"A18",p:990,t:"A stress state from angled measurements",m:"back",v:{th0:30,sp:25,tp:-65,known:"sx",sxk:80,ra:25,rb:5},th:30,ans:[["σ_y","sy","-35.17"],["τ_xy","t","-30.26"],["σ_1","s1","87.47"]]},
- {id:"A19",p:990,t:"Orientation of a brittle sensor",m:"xy",v:xy(100,20,45),target:90,open:"find",ans:[["θ","find.0","-5.87","°"],["or","find.1","54.24","°"]]},
- {id:"A20",p:991,t:"Shot peening and an operating load",m:"sum",v:{sx:-50,sy:-50,t:0,sx2:0,sy2:0,t2:75},ans:[["σ_1","s1","25"],["its plane","th1","45","°"],["σ_2","s2","-125"],["its plane","th2m","135","°"]]}]],
+ {id:"A16",p:994,t:"Strain-gauge data on an aerospace bracket",m:"gauge",v:{type:45,ea:800,eb:500,ec:-200,E:70,nu:.33},three:1,ans:[["γ_xy","e.g","400"," µε"],["σ_x","sx","57.66"],["σ_y","sy","5.03"],["τ_xy","t","10.53"],["σ_1","s1","59.69"],["σ_2","s2","3.00"],["τ_3","R","28.34"],["τ_max","tmax","29.84"]]},
+ {id:"A17",p:994,t:"Design limit for yielding in a drive component",m:"xy",v:xy(120,-40,0),mat:duct(350),open:"limit",ans:[["largest |τ_xy|, Tresca","lim.tr","155.64"]]},
+ {id:"A18",p:994,t:"A stress state from angled measurements",m:"back",v:{th0:30,sp:25,tp:-65,known:"sx",sxk:80,ra:25,rb:5},th:30,ans:[["σ_y","sy","-35.17"],["τ_xy","t","-30.26"],["σ_1","s1","87.47"]]},
+ {id:"A19",p:994,t:"Orientation of a brittle sensor",m:"xy",v:xy(100,20,45),target:90,open:"find",ans:[["θ","find.0","-5.87","°"],["or","find.1","54.24","°"]]},
+ {id:"A20",p:995,t:"Shot peening and an operating load",m:"sum",v:{sx:-50,sy:-50,t:0,sx2:0,sy2:0,t2:75},ans:[["σ_1","s1","25"],["its plane","th1","45","°"],["σ_2","s2","-125"],["its plane","th2m","135","°"]]}]],
 ["Appendix A, Mohr’s three circles",[
- {id:"A21",p:997,t:"A rotating disc",m:"xy",v:xy(60,110,25),three:1,ans:[["σ_1","s1","120.36"],["its plane","th1","67.5","°"],["σ_2","s2","49.64"],["τ_3","R","35.36"],["τ_max","tmax","60.18"]]},
- {id:"A22",p:997,t:"Under a washer",m:"xy",v:xy(60,20,15,-40),three:1,ans:[["σ_1","o.0","65"],["σ_2","o.1","15"],["σ_3","o.2","-40"],["τ_max","tmax","52.5"],["normal stress on its planes","tmaxN","12.5"]]},
- {id:"A23",p:997,t:"Which circle is the largest?",m:"xy",v:xy(80,30,30),three:1,open:"limit",ans:[["|τ_xy| for a circle through the origin","torig","48.99"],["τ_3","R","39.05"],["τ_max","tmax","47.03"]]},
- {id:"A23b",n:"Appendix A, Problem 23, the larger shear",p:997,t:"Which circle is the largest?",m:"xy",v:xy(80,30,60),three:1,ans:[["τ_3","R","65"],["τ_max","tmax","65"]]},
- {id:"A24",p:998,t:"Plane-strain rolling",m:"three",v:pr(40,-60,-160),pl:[1,1,1],ans:[["τ_1","tau1","50"],["τ_2 = τ_max","tau2","100"],["τ_3","tau3","50"],["σ_oct","oct","-60"],["τ_oct","toct","81.65"],["flow stress, Tresca","tr","200"],["flow stress, von Mises","vm","173.2"]]}]],
+ {id:"A21",p:1001,t:"A rotating disc",m:"xy",v:xy(60,110,25),three:1,ans:[["σ_1","s1","120.36"],["its plane","th1","67.5","°"],["σ_2","s2","49.64"],["τ_3","R","35.36"],["τ_max","tmax","60.18"]]},
+ {id:"A22",p:1001,t:"Under a washer",m:"xy",v:xy(60,20,15,-40),three:1,ans:[["σ_1","o.0","65"],["σ_2","o.1","15"],["σ_3","o.2","-40"],["τ_max","tmax","52.5"],["normal stress on its planes","tmaxN","12.5"]]},
+ {id:"A23",p:1001,t:"Which circle is the largest?",m:"xy",v:xy(80,30,30),three:1,open:"limit",ans:[["|τ_xy| for a circle through the origin","torig","48.99"],["τ_3","R","39.05"],["τ_max","tmax","47.03"]]},
+ {id:"A23b",n:"Appendix A, Problem 23, the larger shear",p:1001,t:"Which circle is the largest?",m:"xy",v:xy(80,30,60),three:1,ans:[["τ_3","R","65"],["τ_max","tmax","65"]]},
+ {id:"A24",p:1002,t:"Plane-strain rolling",m:"three",v:pr(40,-60,-160),pl:[1,1,1],ans:[["τ_1","tau1","50"],["τ_2 = τ_max","tau2","100"],["τ_3","tau3","50"],["σ_oct","oct","-60"],["τ_oct","toct","81.65"],["flow stress, Tresca","tr","200"],["flow stress, von Mises","vm","173.2"]]}]],
 ["Chapter 2, plane stress",[
  {id:"ex2.13",p:220,t:"An unknown state from one rotated plane",m:"back",v:{th0:45,sp:50,tp:5,known:"ratio",sxk:0,ra:25,rb:5},th:45,ans:[["σ_x","sx","-12.5"],["σ_y","sy","-2.5"],["τ_xy","t","57.5"],["σ_y′","sy2","-65"]]},
  {id:"ex2.14",n:"Worked Examples 2.14 and 2.16",p:228,t:"Principal stresses on a free surface",m:"xy",v:xy(95,25,20),ans:[["σ_1","s1","100.3"],["σ_2","s2","19.7"],["θ_p","th1","14.9","°"],["τ_3","R","40.3"],["θ_s","ths","-30.1","°"]]},
@@ -432,8 +432,8 @@ const BOOK=[
  {id:"pr2.19f",p:334,t:"From stresses to gauge readings",m:"xy",v:xy(100,-30,40),open:"gauges",gz:{type:60,E:70,nu:.33},ans:[["gauge a","read.0","1570"," µε"],["gauge b","read.1","376"," µε"],["gauge c","read.2","-941"," µε"]]},
  {id:"pr2.20",p:334,t:"A gauge check on a buried gas pipeline",m:"gauge",v:{type:45,ea:-144,eb:474,ec:935,E:200,nu:.3},three:1,mat:duct(415),ans:[["γ_xy","e.g","157"," µε"],["ε_1","e.e1","940.7"," µε"],["ε_2","e.e2","-149.7"," µε"],["direction of ε_2","e.th2","-4.1","°"],["radial strain","e.ez","-339"," µε"],["σ_x, axial","sx","30.0"],["σ_y, hoop","sy","196.0"],["τ_xy","t","12.1"],["σ_1","s1","196.9"],["σ_2","s2","29.1"],["X, Tresca","Xtr","2.11",""],["X, von Mises","Xvm","2.25",""]]}]],
 ["Chapter 6, the tip of a crack",[
- {id:"ex6.11a",p:694,t:"The plastic-zone radius in a strong steel",m:"crack",v:{K:55.5,rc:.25,ac:0,plate:"thin",nu:.3},three:1,mat:duct(1400),note:"At the distance r_y = 0.25 mm the elastic stress ahead of the crack has fallen to the yield strength.",ans:[["X, von Mises","Xvm","1.00",""],["σ_1 = σ_2 = σ_YS","s1","1400","",1]]},
- {id:"ex6.11b",p:694,t:"The plastic-zone radius in a soft steel",m:"crack",v:{K:55.5,rc:3.3,ac:0,plate:"thin",nu:.3},three:1,mat:duct(385),note:"At the distance r_y = 3.3 mm the elastic stress ahead of the crack has fallen to the yield strength.",ans:[["X, von Mises","Xvm","1.00",""],["σ_1 = σ_2 = σ_YS","s1","385","",1]]}]]
+ {id:"ex6.11a",p:699,t:"The plastic-zone radius in a strong steel",m:"crack",v:{K:55.5,rc:.25,ac:0,plate:"thin",nu:.3},three:1,mat:duct(1400),note:"At the distance r_y = 0.25 mm the elastic stress ahead of the crack has fallen to the yield strength.",ans:[["X, von Mises","Xvm","1.00",""],["σ_1 = σ_2 = σ_YS","s1","1400","",1]]},
+ {id:"ex6.11b",p:699,t:"The plastic-zone radius in a soft steel",m:"crack",v:{K:55.5,rc:3.3,ac:0,plate:"thin",nu:.3},three:1,mat:duct(385),note:"At the distance r_y = 3.3 mm the elastic stress ahead of the crack has fallen to the yield strength.",ans:[["X, von Mises","Xvm","1.00",""],["σ_1 = σ_2 = σ_YS","s1","385","",1]]}]]
 ];
 {const N=[[/^A(\d+)$/,"Appendix A, Problem $1"],[/^ex(\d.*?)([a-e]?)$/,"Worked Example $1($2)"],[/^pr(\d)\.(\d+)([a-f]?)$/,"Chapter $1, Problem $2($3)"],[/^dp(\d)\.(\d)([ab]?)$/,"Chapter $1, Design Problem $2"],[/^fig(.*?)([a-e])$/,"Figure $1($2)"]];
 BOOK.forEach(g=>g[1].forEach(b=>{if(!b.n)for(const [r,s] of N)if(r.test(b.id)){b.n=b.id.replace(r,s).replace("()","");break;}}));}
