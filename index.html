@@ -58,6 +58,9 @@ ul{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:28px 22px}
 .parts .name{font-size:22px}
 .what{display:block;margin-top:5px;max-width:46ch;line-height:1.42}
 .size{display:block;margin-top:4px;color:var(--quiet);font-size:16px}
+.film{margin-top:20px;display:grid;gap:12px 26px;align-items:center}
+.film video{display:block;width:100%;height:auto;aspect-ratio:16/9}
+.film .name{margin-top:0;font-size:22px}
 .calc{margin:46px calc(var(--pad)*-1) 0;padding:30px var(--pad);background:var(--navy);color:#fff;display:grid;gap:18px 40px;align-items:center;scroll-margin-top:0}
 .calc h2{color:#fff;margin:0 0 8px}
 .calc h2::before{display:none}
@@ -70,7 +73,7 @@ ul{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:28px 22px}
 .aside{margin:26px 0 0;max-width:66ch;font-size:17px}
 footer{margin-top:52px;padding-top:20px;border-top:1px solid var(--edge);font-size:16px;line-height:1.5;color:#333}
 footer p{margin:0 0 10px;max-width:78ch}
-@media(min-width:620px){.calc{grid-template-columns:minmax(0,1fr) minmax(200px,38%)}.chapters{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:620px){.film{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}.calc{grid-template-columns:minmax(0,1fr) minmax(200px,38%)}.chapters{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(min-width:1000px){
   .book{grid-template-columns:min(70.7vh,40vw) minmax(0,1fr)}
   .cover{margin:0;grid-row:1/3;background:#f7f6f3}
@@ -92,6 +95,16 @@ footer p{margin:0 0 10px;max-width:78ch}
   </header>
   <main>
     <p class="lead">The printed book gives its longest derivations and its formula sheet in short. Both are here in full, together with the figures in colour and a calculator for Mohr’s circle.</p>
+
+    <h2 id="video">The book in 90 seconds</h2>
+    <div class="film">
+      <video controls preload="metadata" poster="assets/video.webp" width="1920" height="1080" aria-label="Video: a crack grows through the words “Why do metals break?”. Then come the grains of a metal, a dislocation, the neck of a tensile test, creep cavities, a fatigue crack, a train on a truss bridge and the cover of the book">
+        <source src="video/MME313-why-do-metals-break.mp4" type="video/mp4">
+      </video>
+      <a class="file" href="video/MME313-why-do-metals-break.mp4"><span class="name">Why do metals break?</span>
+        <span class="what">How metals stretch, creep, crack and break, from the crystals inside them to a railway bridge. The video has captions and no sound.</span>
+        <span class="size">90 seconds, 21 MB</span></a>
+    </div>
 
     <h2 id="appendices">Appendices in full</h2>
     <ul class="parts">
@@ -155,7 +168,7 @@ footer p{margin:0 0 10px;max-width:78ch}
     <p class="aside">Photographs, micrographs and drawings that reproduce a textbook figure are in the printed book only. The first page of each file names them.</p>
 
     <footer>
-      <p><a href="https://github.com/hossainrashed/mme313-companion/archive/refs/heads/main.zip">Download everything</a> as one ZIP file, or <a href="https://github.com/hossainrashed/mme313-companion">see the files on GitHub</a>. In the PDFs, the tabs at the edge of the pages open the other files.</p>
+      <p><a href="https://github.com/hossainrashed/mme313-companion/archive/refs/heads/main.zip">Download everything</a> as one ZIP file (24 MB, most of it the video), or <a href="https://github.com/hossainrashed/mme313-companion">see the files on GitHub</a>. In the PDFs, the tabs at the edge of the pages open the other files.</p>
       <p>Version of 24 December 2026. The page numbers quoted in the files are those of the printed 3rd edition. The book is written for MME 313 in the Department of Materials and Metallurgical Engineering, Bangladesh University of Engineering and Technology (BUET), Dhaka.</p>
       <p>© 2027 H. M. Mamun Al Rashed. All rights reserved. You may quote briefly in reviews and use this material for non-commercial teaching, research and private study, with full citation. Figures drawn after a textbook name that textbook in their captions.</p>
     </footer>
